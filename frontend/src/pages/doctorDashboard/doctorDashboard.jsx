@@ -135,7 +135,7 @@ function DoctorDashboard() {
   const defaultCustomStartDate = addDays(currentDate, -6);
 
   const [appointments, setAppointments] = useState([]);
-  const [patients, setPatients] = useState([]);
+  const [dashboardError, setDashboardError] = useState("");
   const [viewingAppointment, setViewingAppointment] = useState(null);
 
   const [appointmentPeriod, setAppointmentPeriod] = useState("week");
@@ -165,64 +165,22 @@ function DoctorDashboard() {
       if (!user?.id) return;
 
       try {
+        setDashboardError("");
         const appointmentsRes = await api.get(
           `/appointments?doctorId=${user.id}`,
         );
 
-        setAppointments(appointmentsRes.data || []);
+        setAppointments(
+          (appointmentsRes.data || []).filter(
+            (appointment) => appointment.doctor_id === user.id,
+          ),
+        );
       } catch (error) {
         console.log("Failed to load doctor appointments", error);
-
-        setAppointments([
-          {
-            id: "a1",
-            date: "2026-03-26",
-            time: "10:00",
-            patient_name: "Sarah Cohen",
-            treatment_type: "Cleaning & Check-up",
-            status: "confirmed",
-          },
-          {
-            id: "a2",
-            date: "2026-03-26",
-            time: "14:00",
-            patient_name: "Michael Rosenberg",
-            treatment_type: "Root Canal",
-            status: "scheduled",
-          },
-          {
-            id: "a3",
-            date: "2026-03-27",
-            time: "10:30",
-            patient_name: "Noa Shapiro",
-            treatment_type: "Orthodontic Consultation",
-            status: "scheduled",
-          },
-          {
-            id: "a4",
-            date: "2026-03-28",
-            time: "11:00",
-            patient_name: "Avi Mizrahi",
-            treatment_type: "Emergency - Toothache",
-            status: "confirmed",
-          },
-          {
-            id: "a5",
-            date: "2026-03-30",
-            time: "10:00",
-            patient_name: "Amir Peretz",
-            treatment_type: "Cleaning & Check-up",
-            status: "scheduled",
-          },
-        ]);
-      }
-
-      try {
-        const patientsRes = await api.get("/users?role=patient");
-        setPatients(patientsRes.data || []);
-      } catch (error) {
-        console.log("Failed to load patients", error);
-        setPatients(new Array(8).fill(null));
+        setAppointments([]);
+        setDashboardError(
+          "Failed to load dashboard data. Please refresh and try again.",
+        );
       }
     };
 
@@ -548,6 +506,28 @@ function DoctorDashboard() {
   const now = new Date();
   const today = toSqlDate(now);
 
+  const weekStartKey = toSqlDate(getPeriodRange("week").start);
+  const firstAppointmentByPatient = new Map();
+
+  appointments.forEach((appointment) => {
+    if (!appointment.patient_id || appointment.status === "cancelled") return;
+
+    const appointmentDate = getDateKey(appointment.date);
+    const firstDate = firstAppointmentByPatient.get(appointment.patient_id);
+
+    if (
+      !firstAppointmentByPatient.has(appointment.patient_id) ||
+      (appointmentDate && (!firstDate || appointmentDate < firstDate))
+    ) {
+      firstAppointmentByPatient.set(appointment.patient_id, appointmentDate);
+    }
+  });
+
+  const totalPatients = firstAppointmentByPatient.size;
+  const newPatientsThisWeek = [...firstAppointmentByPatient.values()].filter(
+    (date) => date >= weekStartKey && date <= today,
+  ).length;
+
   const currentTime = `${String(now.getHours()).padStart(
     2,
     "0",
@@ -634,15 +614,19 @@ function DoctorDashboard() {
             <p>Today is {formattedToday}</p>
           </div>
 
+          {dashboardError && <p role="alert">{dashboardError}</p>}
+
           <section className={styles.statsGrid}>
             <div className={`${styles.statCard} ${styles.blue}`}>
               <div>
                 <h3>Today's Appointments</h3>
-                <strong>{todayAppointments.length}</strong>
+                <strong>
+                  {dashboardError ? "—" : todayAppointments.length}
+                </strong>
                 <p>Scheduled for today</p>
 
                 <span className={styles.greenBadge}>
-                  {confirmedToday.length} confirmed
+                  {dashboardError ? "—" : confirmedToday.length} confirmed
                 </span>
               </div>
 
@@ -656,13 +640,16 @@ function DoctorDashboard() {
                 <h3>Completed Today</h3>
 
                 <strong className={styles.greenText}>
-                  {completedToday.length}
+                  {dashboardError ? "—" : completedToday.length}
                 </strong>
 
                 <p>Patients treated</p>
 
                 <span>
-                  {todayAppointments.length - completedToday.length} remaining
+                  {dashboardError
+                    ? "—"
+                    : todayAppointments.length - completedToday.length}{" "}
+                  remaining
                 </span>
               </div>
 
@@ -674,10 +661,12 @@ function DoctorDashboard() {
             <div className={`${styles.statCard} ${styles.purple}`}>
               <div>
                 <h3>Total Patients</h3>
-                <strong>{patients.length}</strong>
+                <strong>{dashboardError ? "—" : totalPatients}</strong>
                 <p>Under your care</p>
 
-                <span className={styles.greenSmall}>↗ +2 this week</span>
+                <span className={styles.greenSmall}>
+                  {dashboardError ? "—" : `↗ +${newPatientsThisWeek} this week`}
+                </span>
               </div>
 
               <div className={styles.iconBoxPurple}>
@@ -688,7 +677,9 @@ function DoctorDashboard() {
             <div className={`${styles.statCard} ${styles.orange}`}>
               <div>
                 <h3>Upcoming</h3>
-                <strong>{upcomingAppointments.length}</strong>
+                <strong>
+                  {dashboardError ? "—" : upcomingAppointments.length}
+                </strong>
                 <p>Future appointments</p>
                 <span>Next 7 days</span>
               </div>
@@ -714,7 +705,7 @@ function DoctorDashboard() {
               </button>
             </div>
 
-            {todayAppointments.length === 0 ? (
+            {dashboardError ? null : todayAppointments.length === 0 ? (
               <div className={styles.emptySchedule}>
                 <CalendarDays size={46} />
                 <h3>No appointments scheduled for today</h3>

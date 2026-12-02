@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 24, 2026 at 01:37 PM
+-- Generation Time: Dec 02, 2026 at 03:36 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -51,73 +51,6 @@ CREATE TABLE `appointments` (
 -- Dumping data for table `appointments`
 --
 
-INSERT INTO `appointments` (`id`, `patient_id`, `patient_name`, `doctor_id`, `doctor_name`, `date`, `time`, `treatment_type`, `booked_price`, `booked_vat_percentage`, `status`, `notes`, `created_at`, `updated_at`, `treatment_type_id`, `duration_minutes`, `end_time`) VALUES
-('a1', 'p1', 'Nour Ali', 'd1', 'Sami Khoury', '2026-04-25', '09:00:00', 'Cleaning & Check-up', NULL, 18.00, 'confirmed', 'First visit', '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '09:30:00'),
-('a10', 'p10', 'Yousef Ghattas', 'd3', 'Adam Saleh', '2026-04-28', '09:00:00', 'Crown Consultation', NULL, 18.00, 'confirmed', NULL, '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '09:30:00'),
-('a11', 'p11', 'Amal Habib', 'd2', 'Lina Nassar', '2026-04-28', '09:45:00', 'Root Canal', NULL, 18.00, 'scheduled', NULL, '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '10:15:00'),
-('a12', 'p12', 'Fadi Nakhleh', 'd1', 'Sami Khoury', '2026-04-28', '14:00:00', 'Filling', NULL, 18.00, 'scheduled', NULL, '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '14:30:00'),
-('a13', 'p13', 'Huda Saba', 'd3', 'Adam Saleh', '2026-04-29', '10:00:00', 'Cleaning & Check-up', NULL, 18.00, 'scheduled', NULL, '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '10:30:00'),
-('a14', 'p14', 'Tarek Boulos', 'd2', 'Lina Nassar', '2026-04-29', '11:30:00', 'Extraction', NULL, 18.00, 'confirmed', NULL, '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '12:00:00'),
-('a15', 'p15', 'Mira Shahin', 'd1', 'Sami Khoury', '2026-04-29', '12:15:00', 'Whitening', NULL, 18.00, 'scheduled', NULL, '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '12:45:00'),
-('a16', 'p1', 'Nour Ali', 'd2', 'Lina Nassar', '2026-04-15', '09:00:00', 'Cleaning & Check-up', NULL, 18.00, 'completed', 'Completed successfully', '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '09:30:00'),
-('a17', 'p2', 'Sara Kanaan', 'd1', 'Sami Khoury', '2026-04-14', '10:30:00', 'Filling', NULL, 18.00, 'completed', NULL, '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '11:00:00'),
-('a1778579975903', 'p17781529662076677', 'Lara kh', 'd2', 'Dr. Lina Nassar', '2026-05-23', '14:30:00', 'Cleaning & Check-up', NULL, 18.00, 'scheduled', NULL, '2026-05-12 09:59:35', '2026-08-06 17:35:56', NULL, 30, '15:00:00'),
-('a1778580255162', 'p17781529662076677', 'Lara kh', 'd2', 'Dr. Lina Nassar', '2026-05-22', '14:00:00', 'Root Canal', NULL, 18.00, 'scheduled', NULL, '2026-05-12 10:04:15', '2026-08-06 17:35:56', NULL, 30, '14:30:00'),
-('a1778586770508', 'p17781529662076677', 'Lara kh', 'd2', 'Dr. Lina Nassar', '2026-05-20', '11:30:00', 'Filling', NULL, 18.00, 'cancelled', NULL, '2026-05-12 11:52:50', '2026-08-06 17:35:56', NULL, 30, '12:00:00'),
-('a1778589108135', 'p17781529662076677', 'Lara kh', 'd3', 'Dr. Adam Saleh', '2026-05-20', '12:00:00', 'Tooth Extraction', NULL, 18.00, 'cancelled', NULL, '2026-05-12 12:31:48', '2026-08-06 17:35:56', NULL, 30, '12:30:00'),
-('a1778665030944', 'p17781529662076677', 'Lara kh', 'd1', 'Dr. Sami Haddad', '2026-05-14', '13:30:00', 'Filling', NULL, 18.00, 'cancelled', NULL, '2026-05-13 09:37:10', '2026-08-06 17:35:56', NULL, 30, '14:00:00'),
-('a1780403315201', 'p17781529662076677', 'Lara kh', 'd178040318910469', 'Dr. aviv aviv', '2026-06-03', '10:30:00', 'Root Canal', NULL, 18.00, 'cancelled', NULL, '2026-06-02 12:28:35', '2026-08-06 17:35:56', NULL, 30, NULL),
-('a1780403352604', 'p17781529662076677', 'Lara kh', 'd178040318910469', 'Dr. aviv aviv', '2026-06-04', '11:30:00', 'Tooth Extraction', NULL, 18.00, 'cancelled', 'm7md mytwajdsh', '2026-06-02 12:29:12', '2026-08-06 17:35:56', NULL, 30, NULL),
-('a1780403786641', 'p17781529662076677', 'Lara kh', 'd3', 'Dr. Adam Saleh', '2026-06-03', '09:00:00', 'Cleaning & Check-up', NULL, 18.00, 'cancelled', NULL, '2026-06-02 12:36:26', '2026-08-06 17:35:56', NULL, 30, '09:30:00'),
-('a1780406895312', 'p17781529662076677', 'Lara kh', 'd3', 'Dr. Adam Saleh', '2026-06-03', '09:30:00', 'Root Canal', 600.00, 18.00, 'cancelled', NULL, '2026-06-02 13:28:15', '2026-08-06 17:35:56', 'tt3', 60, '10:30:00'),
-('a1780406940028', 'p17781529662076677', 'Lara kh', 'd178040318910469', 'Dr. aviv aviv', '2026-06-03', '09:00:00', 'Root Canal', 600.00, 18.00, 'scheduled', NULL, '2026-06-02 13:29:00', '2026-08-06 17:35:56', 'tt3', 60, '10:00:00'),
-('a1780406963511', 'p17781529662076677', 'Lara kh', 'd178040318910469', 'Dr. aviv aviv', '2026-06-03', '10:00:00', 'Filling', 200.00, 18.00, 'scheduled', NULL, '2026-06-02 13:29:23', '2026-08-06 17:35:56', 'tt2', 30, '10:30:00'),
-('a1780408241028', 'p17781529662076677', 'Lara kh', 'd178040318910469', 'Dr. aviv aviv', '2026-06-03', '11:00:00', 'Consultation', 200.00, 18.00, 'scheduled', NULL, '2026-06-02 13:50:41', '2026-08-06 17:35:56', 'tt6', 10, '11:10:00'),
-('a1780999141153', 'p17781529662076677', 'Lara kh', 'd178040318910469', 'Dr. aviv aviv', '2026-06-10', '09:00:00', 'Root Canal', 600.00, 18.00, 'cancelled', NULL, '2026-06-09 09:59:01', '2026-08-06 17:35:56', 'tt3', 60, '10:00:00'),
-('a1784717229658', 'p16', 'Mohammed Rayan', 'd3', 'Dr. Adam Saleh', '2026-07-22', '14:00:00', 'Consultation', 200.00, 18.00, 'scheduled', NULL, '2026-07-22 10:47:09', '2026-08-06 17:35:56', 'tt6', 10, '14:10:00'),
-('a1784717270124', 'p16', 'Mohammed Rayan', 'd3', 'Dr. Adam Saleh', '2026-07-22', '14:30:00', 'Consultation', 200.00, 18.00, 'scheduled', NULL, '2026-07-22 10:47:50', '2026-08-06 17:35:56', 'tt6', 10, '14:40:00'),
-('a1784727208552', 'p17847259248565537', 'Eessa Lwabne', 'd3', 'Dr. Adam Saleh', '2026-07-23', '16:00:00', 'Cleaning & Check-up', 400.00, 18.00, 'cancelled', NULL, '2026-07-22 13:33:28', '2026-08-06 17:35:56', 'tt1', 30, '16:30:00'),
-('a1784727369155', 'p17847259248565537', 'Eessa Lwabne', 'd3', 'Dr. Adam Saleh', '2026-07-22', '16:00:00', 'Cleaning & Check-up', 400.00, 18.00, 'scheduled', NULL, '2026-07-22 13:36:09', '2026-08-06 17:35:56', 'tt1', 30, '16:30:00'),
-('a1784727449294', 'p17847259248565537', 'Eessa Lwabne', 'd3', 'Dr. Adam Saleh', '2026-07-23', '15:00:00', 'Cleaning & Check-up', 400.00, 18.00, 'scheduled', NULL, '2026-07-22 13:37:29', '2026-08-06 17:35:56', 'tt1', 30, '15:30:00'),
-('a1784730236038', 'p17847259248565537', 'Eessa Lwabne', 'd17799719098443667', 'Dr. Hasan Omar', '2026-07-23', '09:00:00', 'Consultation', 200.00, 18.00, 'completed', NULL, '2026-07-22 14:23:56', '2026-08-06 17:35:56', 'tt6', 10, '09:10:00'),
-('a1785172198425', 'p17781529662076677', 'Lara kh', 'd17799719098443667', 'Dr. Hasan Omar', '2026-07-26', '11:50:00', 'Cleaning & Check-up', 400.00, 18.00, 'completed', NULL, '2026-07-27 17:09:58', '2026-08-06 17:35:56', 'tt1', 30, '12:20:00'),
-('a1785176956069', 'p15', 'Mira Shahin', 'd17799719098443667', 'Dr. Hasan Omar', '2026-07-28', '09:00:00', 'Filling', 200.00, 18.00, 'completed', NULL, '2026-07-27 18:29:16', '2026-08-06 17:35:56', 'tt2', 30, '09:30:00'),
-('a1785177885931', 'p3', 'Omar Hanna', 'd17799719098443667', 'Dr. Hasan Omar', '2026-07-26', '10:40:00', 'Consultation', 200.00, 18.00, 'completed', NULL, '2026-07-27 18:44:45', '2026-08-06 17:35:56', 'tt6', 10, '10:50:00'),
-('a1785178693201', 'p17847259248565537', 'Eessa Lwabne', 'd17799719098443667', 'Dr. Hasan Omar', '2026-07-27', '13:40:00', 'Root Canal', 600.00, 18.00, 'completed', NULL, '2026-07-27 18:58:13', '2026-08-06 17:35:56', 'tt3', 60, '14:40:00'),
-('a1785181560835', 'p3', 'Omar Hanna', 'd17799719098443667', 'Dr. Hasan Omar', '2026-07-30', '11:10:00', 'Filling', 200.00, 18.00, 'completed', NULL, '2026-07-27 19:46:00', '2026-08-06 17:35:56', 'tt2', 30, '11:40:00'),
-('a1785267078921', 'p3', 'Omar Hanna', 'd17799719098443667', 'Dr. Hasan Omar', '2026-07-29', '11:20:00', 'Root Canal', 600.00, 18.00, 'completed', NULL, '2026-07-28 19:31:18', '2026-08-06 17:35:56', 'tt3', 60, '12:20:00'),
-('a1785951641753', 'p17781529662076677', 'Lara kh', 'd2', 'Dr. Lina Nassar', '2026-08-06', '10:20:00', 'Consultation', 200.00, 18.00, 'confirmed', NULL, '2026-08-05 17:40:41', '2026-08-06 17:35:56', 'tt6', 10, '10:30:00'),
-('a1785952692741', 'p17781529662076677', 'Lara kh', 'd17799719098443667', 'Dr. Hasan Omar', '2026-08-07', '09:20:00', 'Filling', 200.00, 18.00, 'cancelled', NULL, '2026-08-05 17:58:12', '2026-08-06 17:35:56', 'tt2', 30, '09:50:00'),
-('a1785953698940', 'p17781529662076677', 'Lara kh', 'd17799719098443667', 'Dr. Hasan Omar', '2026-08-06', '09:40:00', 'Consultation', 200.00, 18.00, 'completed', NULL, '2026-08-05 18:14:58', '2026-08-06 17:58:12', 'tt6', 10, '09:50:00'),
-('a1786035320963', 'p17781529662076677', 'Lara kh', 'd17799719098443667', 'Dr. Hasan Omar', '2026-08-07', '09:20:00', 'Root Canal', 600.00, 18.00, 'scheduled', NULL, '2026-08-06 16:55:20', '2026-08-06 17:35:56', 'tt3', 60, '10:20:00'),
-('a1786035348589', 'p17781529662076677', 'Lara kh', 'd17799719098443667', 'Dr. Hasan Omar', '2026-08-07', '11:30:00', 'Cleaning & Check-up', 400.00, 18.00, 'confirmed', NULL, '2026-08-06 16:55:48', '2026-08-06 17:58:01', 'tt1', 30, '12:00:00'),
-('a1786035529059', 'p3', 'Omar Hanna', 'd17799719098443667', 'Dr. Hasan Omar', '2026-08-07', '10:30:00', 'Cleaning & Check-up', 400.00, 18.00, 'scheduled', NULL, '2026-08-06 16:58:49', '2026-08-06 17:35:56', 'tt1', 30, '11:00:00'),
-('a1786036074612', 'p17781529662076677', 'Lara kh', 'd17799719098443667', 'Dr. Hasan Omar', '2026-08-09', '09:40:00', 'Root Canal', 600.00, 18.00, 'confirmed', NULL, '2026-08-06 17:07:54', '2026-08-06 17:57:51', 'tt3', 60, '10:40:00'),
-('a1786036123898', 'p17781529662076677', 'Lara kh', 'd17799719098443667', 'Dr. Hasan Omar', '2026-08-09', '10:40:00', 'Cleaning & Check-up', 400.00, 18.00, 'confirmed', NULL, '2026-08-06 17:08:43', '2026-08-06 17:57:49', 'tt1', 30, '11:10:00'),
-('a1786038940239', 'p17781529662076677', 'Lara kh', 'd17799719098443667', 'Dr. Hasan Omar', '2026-08-13', '10:00:00', 'Cleaning & Check-up', 400.00, 18.00, 'confirmed', NULL, '2026-08-06 17:55:40', '2026-08-06 17:57:20', 'tt1', 30, '10:30:00'),
-('a1786039501599', 'p17781529662076677', 'Lara kh', 'd17799719098443667', 'Dr. Hasan Omar', '2026-08-07', '11:00:00', 'Cleaning & Check-up', 400.00, 18.00, 'scheduled', NULL, '2026-08-06 18:05:01', '2026-08-06 18:05:01', 'tt1', 30, '11:30:00'),
-('a1786354035644', 'p17781529662076677', 'Lara kh', 'd178040318910469', 'Dr. aviv aviv', '2026-08-19', '10:50:00', 'Filling', 200.00, 18.00, 'cancelled', NULL, '2026-08-10 09:27:15', '2026-08-10 09:27:34', 'tt2', 30, '11:20:00'),
-('a1786356627722', 'p17781529662076677', 'Lara kh', 'd178040318910469', 'Dr. aviv aviv', '2026-08-27', '10:10:00', 'Consultation', 200.00, 18.00, 'scheduled', NULL, '2026-08-10 10:10:27', '2026-08-10 10:10:27', 'tt6', 10, '10:20:00'),
-('a1786356714471', 'p17781529662076677', 'Lara kh', 'd178040318910469', 'Dr. aviv aviv', '2026-08-11', '09:30:00', 'Cleaning & Check-up', 400.00, 18.00, 'scheduled', NULL, '2026-08-10 10:11:54', '2026-08-10 10:11:54', 'tt1', 30, '10:00:00'),
-('a1787565321315', 'p17870633162691896', 'Noor Suboh', 'd17799719098443667', 'Dr. Hasan Omar', '2026-08-25', '09:50:00', 'Consultation', 200.00, 18.00, 'scheduled', NULL, '2026-08-24 09:55:21', '2026-08-24 09:55:21', 'tt6', 10, '10:00:00'),
-('a1787568614200', 'p17870633162691896', 'Noor Suboh', 'd17799719098443667', 'Dr. Hasan Omar', '2026-08-25', '09:10:00', 'Cleaning & Check-up', 400.00, 18.00, 'scheduled', NULL, '2026-08-24 10:50:14', '2026-08-24 10:50:14', 'tt1', 30, '09:40:00'),
-('a1787568767407', 'p17781529662076677', 'Lara kh', 'd178040318910469', 'Dr. aviv aviv', '2026-08-26', '10:30:00', 'Filling', 200.00, 18.00, 'scheduled', NULL, '2026-08-24 10:52:47', '2026-08-24 10:52:47', 'tt2', 30, '11:00:00'),
-('a1787569842881', 'p17781529662076677', 'Lara kh', 'd17799719098443667', 'Dr. Hasan Omar', '2026-08-25', '11:00:00', 'Consultation', 200.00, 18.00, 'scheduled', NULL, '2026-08-24 11:10:42', '2026-08-24 11:10:42', 'tt6', 10, '11:10:00'),
-('a1787570986400', 'p17875706243485919', 'Asalah Suboh', 'd17799719098443667', 'Dr. Hasan Omar', '2026-08-25', '10:30:00', 'Cleaning & Check-up', 400.00, 18.00, 'scheduled', NULL, '2026-08-24 11:29:46', '2026-08-24 11:29:46', 'tt1', 30, '11:00:00'),
-('a1787571302805', 'p17875712675965434', 'Anwar Suboh', 'd178040318910469', 'Dr. aviv aviv', '2026-08-25', '10:00:00', 'Consultation', 200.00, 18.00, 'scheduled', NULL, '2026-08-24 11:35:02', '2026-08-24 11:35:02', 'tt6', 10, '10:10:00'),
-('a18', 'p3', 'Omar Hanna', 'd3', 'Adam Saleh', '2026-04-13', '11:00:00', 'Root Canal', NULL, 18.00, 'completed', 'Stage 1 done', '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '11:30:00'),
-('a19', 'p4', 'Maya Issa', 'd2', 'Lina Nassar', '2026-04-12', '13:00:00', 'Whitening', NULL, 18.00, 'completed', NULL, '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '13:30:00'),
-('a2', 'p2', 'Sara Kanaan', 'd2', 'Lina Nassar', '2026-04-25', '10:00:00', 'Filling', NULL, 18.00, 'scheduled', NULL, '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '10:30:00'),
-('a20', 'p5', 'Leen Jaber', 'd1', 'Sami Khoury', '2026-04-11', '09:30:00', 'Cleaning & Check-up', NULL, 18.00, 'cancelled', 'Patient requested cancellation', '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '10:00:00'),
-('a21', 'p6', 'Karim Salem', 'd3', 'Adam Saleh', '2026-04-10', '12:00:00', 'Extraction', NULL, 18.00, 'completed', NULL, '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '12:30:00'),
-('a22', 'p7', 'Rana Toma', 'd2', 'Lina Nassar', '2026-04-09', '15:00:00', 'Braces Consultation', NULL, 18.00, 'completed', NULL, '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '15:30:00'),
-('a3', 'p3', 'Omar Hanna', 'd1', 'Sami Khoury', '2026-04-25', '11:00:00', 'Root Canal', NULL, 18.00, 'scheduled', 'Tooth pain', '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '11:30:00'),
-('a4', 'p4', 'Maya Issa', 'd3', 'Adam Saleh', '2026-04-26', '09:30:00', 'Whitening', NULL, 18.00, 'confirmed', NULL, '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '10:00:00'),
-('a5', 'p5', 'Leen Jaber', 'd2', 'Lina Nassar', '2026-04-26', '12:00:00', 'Cleaning & Check-up', NULL, 18.00, 'scheduled', NULL, '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '12:30:00'),
-('a6', 'p6', 'Karim Salem', 'd1', 'Sami Khoury', '2026-04-26', '13:00:00', 'Extraction', NULL, 18.00, 'scheduled', 'Wisdom tooth', '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '13:30:00'),
-('a7', 'p7', 'Rana Toma', 'd3', 'Adam Saleh', '2026-04-27', '09:00:00', 'Braces Consultation', NULL, 18.00, 'confirmed', NULL, '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '09:30:00'),
-('a8', 'p8', 'Jad Mansour', 'd2', 'Lina Nassar', '2026-04-27', '10:30:00', 'Filling', NULL, 18.00, 'scheduled', NULL, '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '11:00:00'),
-('a9', 'p9', 'Dana Farah', 'd1', 'Sami Khoury', '2026-04-27', '11:15:00', 'Cleaning & Check-up', NULL, 18.00, 'scheduled', NULL, '2026-04-23 10:17:38', '2026-08-06 17:35:56', NULL, 30, '11:45:00');
 
 -- --------------------------------------------------------
 
@@ -172,13 +105,7 @@ INSERT INTO `doctor_availability` (`id`, `doctor_id`, `day_name`, `opening_time`
 (3, 'd17799719098443667', 'Tuesday', '09:00:00', '19:00:00', 1, '2026-06-04 10:12:50', '2026-06-04 10:12:50'),
 (4, 'd17799719098443667', 'Wednesday', '09:00:00', '19:00:00', 1, '2026-06-04 10:12:50', '2026-06-04 10:12:50'),
 (5, 'd17799719098443667', 'Thursday', '09:00:00', '19:00:00', 1, '2026-06-04 10:12:50', '2026-06-04 10:12:50'),
-(6, 'd17799719098443667', 'Friday', '09:00:00', '14:00:00', 1, '2026-06-04 10:12:50', '2026-06-04 10:12:50'),
-(7, 'd178040318910469', 'Sunday', '09:00:00', '19:00:00', 1, '2026-06-04 11:43:17', '2026-06-04 11:43:17'),
-(8, 'd178040318910469', 'Monday', '09:00:00', '19:00:00', 1, '2026-06-04 11:43:17', '2026-06-04 11:43:17'),
-(9, 'd178040318910469', 'Tuesday', '09:00:00', '19:00:00', 1, '2026-06-04 11:43:17', '2026-06-04 11:43:17'),
-(10, 'd178040318910469', 'Wednesday', '09:00:00', '19:00:00', 1, '2026-06-04 11:43:17', '2026-06-04 11:43:17'),
-(11, 'd178040318910469', 'Thursday', '09:00:00', '19:00:00', 1, '2026-06-04 11:43:17', '2026-06-04 11:43:17'),
-(12, 'd178040318910469', 'Friday', '09:00:00', '14:00:00', 1, '2026-06-04 11:43:17', '2026-06-04 11:43:17');
+(6, 'd17799719098443667', 'Friday', '09:00:00', '14:00:00', 1, '2026-06-04 10:12:50', '2026-06-04 10:12:50');
 
 -- --------------------------------------------------------
 
@@ -218,27 +145,6 @@ CREATE TABLE `invoices` (
 -- Dumping data for table `invoices`
 --
 
-INSERT INTO `invoices` (`id`, `patient_id`, `appointment_id`, `patient_name`, `date`, `amount`, `status`, `created_at`, `updated_at`) VALUES
-('inv1', 'p1', NULL, 'Nour Ali', '2026-04-15', 220.00, 'paid', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('inv10', 'p11', NULL, 'Amal Habib', '2026-03-26', 280.00, 'overdue', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('inv11', 'p12', NULL, 'Fadi Nakhleh', '2026-03-25', 150.00, 'paid', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('inv12', 'p13', NULL, 'Huda Saba', '2026-03-24', 400.00, 'pending', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('inv1785232648285', 'p3', 'a1785177885931', 'Omar Hanna', '2026-07-26', 200.00, 'paid', '2026-07-28 09:57:28', '2026-07-28 10:29:12'),
-('inv1785232666534', 'p17781529662076677', 'a1785172198425', 'Lara kh', '2026-07-26', 400.00, 'paid', '2026-07-28 09:57:46', '2026-07-28 10:19:28'),
-('inv1785234558589', 'p17847259248565537', 'a1785178693201', 'Eessa Lwabne', '2026-07-27', 600.00, 'paid', '2026-07-28 10:29:18', '2026-07-28 10:29:46'),
-('inv1785234633656', 'p17847259248565537', 'a1784730236038', 'Eessa Lwabne', '2026-07-23', 200.00, 'paid', '2026-07-28 10:30:33', '2026-07-28 10:30:38'),
-('inv1785252653122', 'p15', 'a1785176956069', 'Mira Shahin', '2026-07-28', 200.00, 'paid', '2026-07-28 15:30:53', '2026-07-28 15:31:05'),
-('inv1785254123477', 'p3', 'a1785181560835', 'Omar Hanna', '2026-07-30', 200.00, 'paid', '2026-07-28 15:55:23', '2026-07-28 19:30:59'),
-('inv2', 'p2', NULL, 'Sara Kanaan', '2026-04-14', 350.00, 'paid', '2026-04-23 10:17:38', '2026-07-27 20:33:43'),
-('inv3', 'p3', NULL, 'Omar Hanna', '2026-04-13', 900.00, 'paid', '2026-04-23 10:17:38', '2026-07-27 20:33:58'),
-('inv4', 'p4', NULL, 'Maya Issa', '2026-04-12', 600.00, 'paid', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('inv5', 'p6', NULL, 'Karim Salem', '2026-04-10', 750.00, 'overdue', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('inv52d08db789fb6f77', 'p3', 'a1785267078921', 'Omar Hanna', '2026-07-29', 600.00, 'unpaid', '2026-08-05 17:57:38', '2026-08-05 17:57:38'),
-('inv5bc4a039f013b214', 'p17781529662076677', 'a1785953698940', 'Lara kh', '2026-08-06', 200.00, 'paid', '2026-08-06 17:58:12', '2026-08-06 17:58:30'),
-('inv6', 'p7', NULL, 'Rana Toma', '2026-04-09', 180.00, 'paid', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('inv7', 'p8', NULL, 'Jad Mansour', '2026-04-02', 320.00, 'pending', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('inv8', 'p9', NULL, 'Dana Farah', '2026-04-01', 200.00, 'paid', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('inv9', 'p10', NULL, 'Yousef Ghattas', '2026-03-28', 450.00, 'pending', '2026-04-23 10:17:38', '2026-04-23 10:17:38');
 
 -- --------------------------------------------------------
 
@@ -258,23 +164,6 @@ CREATE TABLE `invoice_items` (
 -- Dumping data for table `invoice_items`
 --
 
-INSERT INTO `invoice_items` (`id`, `invoice_id`, `description`, `cost`, `created_at`) VALUES
-(1, 'inv1', 'Routine cleaning and oral exam', 220.00, '2026-04-23 10:17:38'),
-(2, 'inv2', 'Composite filling on upper molar', 300.00, '2026-04-23 10:17:38'),
-(3, 'inv2', 'Materials fee', 50.00, '2026-04-23 10:17:38'),
-(4, 'inv3', 'Root canal treatment - session 1', 800.00, '2026-04-23 10:17:38'),
-(5, 'inv3', 'X-ray and supplies', 100.00, '2026-04-23 10:17:38'),
-(6, 'inv4', 'Teeth whitening session', 600.00, '2026-04-23 10:17:38'),
-(7, 'inv5', 'Wisdom tooth extraction', 700.00, '2026-04-23 10:17:38'),
-(8, 'inv5', 'Medication and post-op supplies', 50.00, '2026-04-23 10:17:38'),
-(9, 'inv6', 'Orthodontic consultation', 180.00, '2026-04-23 10:17:38'),
-(10, 'inv7', 'Dental filling', 320.00, '2026-04-23 10:17:38'),
-(11, 'inv8', 'Cleaning and plaque removal', 200.00, '2026-04-23 10:17:38'),
-(12, 'inv9', 'Crown consultation and prep', 450.00, '2026-04-23 10:17:38'),
-(13, 'inv10', 'Emergency pain treatment', 220.00, '2026-04-23 10:17:38'),
-(14, 'inv10', 'Medication plan', 60.00, '2026-04-23 10:17:38'),
-(15, 'inv11', 'Quick check-up', 150.00, '2026-04-23 10:17:38'),
-(16, 'inv12', 'Dental restoration', 400.00, '2026-04-23 10:17:38');
 
 -- --------------------------------------------------------
 
@@ -298,15 +187,6 @@ CREATE TABLE `medical_records` (
 -- Dumping data for table `medical_records`
 --
 
-INSERT INTO `medical_records` (`id`, `patient_id`, `allergies`, `conditions`, `medications`, `blood_type`, `notes`, `created_at`, `updated_at`) VALUES
-('mr1', 'p1', '[\"Penicillin\"]', '[\"Asthma\"]', '[\"Ventolin\"]', 'A+', 'Patient experiences mild anxiety during procedures', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('mr2', 'p2', '[\"None\"]', '[\"Diabetes\"]', '[\"Metformin\"]', 'O+', 'Monitor sugar levels before long procedures', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('mr3', 'p3', '[\"Latex\"]', '[\"Hypertension\"]', '[\"Lisinopril\"]', 'B+', 'Avoid latex gloves', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('mr4', 'p4', '[\"Ibuprofen\"]', '[\"None\"]', '[\"None\"]', 'AB+', 'Sensitive gums', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('mr5', 'p6', '[\"None\"]', '[\"Heart disease\"]', '[\"Aspirin\"]', 'O-', 'Requires careful bleeding assessment', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('mr6', 'p8', '[\"Dust\"]', '[\"None\"]', '[\"None\"]', 'A-', 'No major issues', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('mr7', 'p10', '[\"Amoxicillin\"]', '[\"Migraine\"]', '[\"Sumatriptan\"]', 'B-', 'Frequent headaches reported', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('mr8', 'p11', '[\"None\"]', '[\"Pregnancy\"]', '[\"Prenatal vitamins\"]', 'AB-', 'Avoid unnecessary X-rays', '2026-04-23 10:17:38', '2026-04-23 10:17:38');
 
 -- --------------------------------------------------------
 
@@ -328,17 +208,6 @@ CREATE TABLE `payments` (
 -- Dumping data for table `payments`
 --
 
-INSERT INTO `payments` (`id`, `invoice_id`, `patient_id`, `amount`, `payment_method`, `date`, `created_at`) VALUES
-('pay1785184423081', 'inv2', 'p2', 350.00, 'cash', '2026-07-27', '2026-07-27 20:33:43'),
-('pay1785184438303', 'inv3', 'p3', 900.00, 'card', '2026-07-27', '2026-07-27 20:33:58'),
-('pay1785233968976', 'inv1785232666534', 'p17781529662076677', 400.00, 'cash', '2026-07-28', '2026-07-28 10:19:28'),
-('pay1785234552899', 'inv1785232648285', 'p3', 200.00, 'bank_transfer', '2026-07-28', '2026-07-28 10:29:12'),
-('pay1785234565290', 'inv1785234558589', 'p17847259248565537', 300.00, 'cash', '2026-07-28', '2026-07-28 10:29:25'),
-('pay1785234586267', 'inv1785234558589', 'p17847259248565537', 300.00, 'card', '2026-07-28', '2026-07-28 10:29:46'),
-('pay1785234638652', 'inv1785234633656', 'p17847259248565537', 200.00, 'cash', '2026-07-28', '2026-07-28 10:30:38'),
-('pay1785252665680', 'inv1785252653122', 'p15', 200.00, 'card', '2026-07-28', '2026-07-28 15:31:05'),
-('pay1785267059615', 'inv1785254123477', 'p3', 200.00, 'cash', '2026-07-28', '2026-07-28 19:30:59'),
-('pay1786039110938', 'inv5bc4a039f013b214', 'p17781529662076677', 200.00, 'cash', '2026-08-06', '2026-08-06 17:58:30');
 
 -- --------------------------------------------------------
 
@@ -363,24 +232,6 @@ CREATE TABLE `treatments` (
 -- Dumping data for table `treatments`
 --
 
-INSERT INTO `treatments` (`id`, `patient_id`, `doctor_id`, `date`, `description`, `materials`, `cost`, `appointment_id`, `created_at`, `updated_at`) VALUES
-('t1', 'p1', 'd2', '2026-04-15', 'Routine cleaning and oral exam', 'Scaler, fluoride paste', 220.00, 'a16', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('t10', 'p11', 'd2', '2026-03-26', 'Emergency pain treatment and medication plan', 'Temporary dressing, prescription', 280.00, NULL, '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('t1785234633651', 'p17847259248565537', 'd17799719098443667', '2026-07-23', 'Consultation', NULL, 200.00, 'a1784730236038', '2026-07-28 10:30:33', '2026-07-28 10:30:33'),
-('t1785234657888', 'p17781529662076677', 'd17799719098443667', '2026-07-26', 'Cleaning & Check-up', NULL, 400.00, 'a1785172198425', '2026-07-28 10:30:57', '2026-07-28 10:30:57'),
-('t1785234678323', 'p3', 'd17799719098443667', '2026-07-26', 'Consultation', NULL, 200.00, 'a1785177885931', '2026-07-28 10:31:18', '2026-07-28 10:31:18'),
-('t1785252653108', 'p15', 'd17799719098443667', '2026-07-28', 'Filling', NULL, 200.00, 'a1785176956069', '2026-07-28 15:30:53', '2026-07-28 15:30:53'),
-('t1785254123475', 'p3', 'd17799719098443667', '2026-07-30', 'Filling', NULL, 200.00, 'a1785181560835', '2026-07-28 15:55:23', '2026-07-28 15:55:23'),
-('t2', 'p2', 'd1', '2026-04-14', 'Composite filling on upper molar', 'Composite resin, bonding agent', 350.00, 'a17', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('t3', 'p3', 'd3', '2026-04-13', 'Root canal treatment - first session', 'Files, irrigation solution, temporary seal', 900.00, 'a18', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('t4', 'p4', 'd2', '2026-04-12', 'Teeth whitening session', 'Whitening gel, LED activation', 600.00, 'a19', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('t5', 'p6', 'd3', '2026-04-10', 'Wisdom tooth extraction', 'Local anesthesia, extraction kit', 750.00, 'a21', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('t56846222e2925093', 'p17781529662076677', 'd17799719098443667', '2026-08-06', 'Consultation', NULL, 200.00, 'a1785953698940', '2026-08-06 17:58:12', '2026-08-06 17:58:12'),
-('t5920a5c576d64879', 'p3', 'd17799719098443667', '2026-07-29', 'Root Canal', NULL, 600.00, 'a1785267078921', '2026-08-05 17:57:38', '2026-08-05 17:57:38'),
-('t6', 'p7', 'd2', '2026-04-09', 'Orthodontic consultation', 'X-ray review, treatment plan', 180.00, 'a22', '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('t7', 'p8', 'd2', '2026-04-02', 'Dental filling on lower premolar', 'Composite resin', 320.00, NULL, '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('t8', 'p9', 'd1', '2026-04-01', 'Routine cleaning and plaque removal', 'Scaler, polish paste', 200.00, NULL, '2026-04-23 10:17:38', '2026-04-23 10:17:38'),
-('t9', 'p10', 'd3', '2026-03-28', 'Crown consultation and prep', 'Impression material', 450.00, NULL, '2026-04-23 10:17:38', '2026-04-23 10:17:38');
 
 -- --------------------------------------------------------
 
@@ -436,38 +287,16 @@ CREATE TABLE `users` (
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `email`, `password`, `role`, `first_name`, `last_name`, `phone`, `birth_date`, `id_number`, `avatar`, `created_at`, `updated_at`, `status`, `password_changed_at`) VALUES
-('d1', 'dr.sami@clinic.com', '$2b$10$doctor1hashedpassword', 'doctor', 'Sami', 'Haddad', '050-9100001', '1978-03-15', '910000001', 'https://example.com/avatar/d1.png', '2026-04-23 10:17:38', '2026-04-23 10:17:38', 'active', NULL),
-('d17799719098443667', 'hasanromar2002@gmail.com', '$2b$10$xxRdYiE5Z075VC0jELWwK./4WZUaHtQiV/l6xOYra4Tuyt3OukS1.', 'doctor', 'Hasan', 'Omar', '+972-54-1234567', '2002-04-04', '2311237777', NULL, '2026-05-28 12:38:29', '2026-08-24 11:08:16', 'active', NULL),
-('d178040318910469', 'aviv@gmai', '$2b$10$ILDuHnPxwMV3wdaoJt3vsu/p.P0jsQ/C8pEV8iZHwllnbml0sOhYC', 'doctor', 'aviv', 'aviv', '087908668', '1999-12-12', '34108649', NULL, '2026-06-02 12:26:29', '2026-06-02 12:26:29', 'active', NULL),
-('d2', 'dr.lina@clinic.com', '$2b$10$doctor2hashedpassword', 'doctor', 'Lina', 'Nassar', '050-9100002', '1985-08-20', '910000002', 'https://example.com/avatar/d2.png', '2026-04-23 10:17:38', '2026-04-23 10:17:38', 'active', NULL),
-('d3', 'dr.adam@clinic.com', '$2b$10$doctor3hashedpassword', 'doctor', 'Adam', 'Saleh', '050-9100003', '1981-01-10', '910000003', 'https://example.com/avatar/d3.png', '2026-04-23 10:17:38', '2026-04-23 10:17:38', 'active', NULL),
-('DOC001', 'doctor@test.com', '$2b$10$NAfG24Hz.0.R6VZ5.ahUbuvWe3wkc7OoYmuO8HHY68RZVs85Pinju', 'doctor', 'Test', 'Doctor', NULL, NULL, NULL, NULL, '2026-05-19 12:27:41', '2026-05-19 12:27:41', 'active', NULL),
-('m1', 'manager@clinic.com', '$2b$10$KYVbZOMgL.VDpJJwL7JFHe63kR9nzT.WplnC..7/DXbWSD66ALmuO', 'manager', 'Loay', 'Khoury', '050-9000001', '1982-06-11', '900000001', 'https://example.com/avatar/m1.png', '2026-04-23 10:17:38', '2026-04-30 11:47:29', 'active', NULL),
-('m17799720876861493', 'WardN@gmail.com', '$2b$10$uEXo7bYKE.coDXZvlezBkOGH7J0SO8H2tr26Skt1zKU8jAd5IpbFi', 'manager', 'Ward', 'Najar', '0567874234', '2004-09-09', '445678432', NULL, '2026-05-28 12:41:27', '2026-05-28 12:41:27', 'active', NULL),
-('m17804030162377038', 'othman@gmai', '$2b$10$llyc.tYu7v0/aWEUJrLipuaNUXLNUdCjSStZRsp5WIq2v63F72nKi', 'manager', 'othman', 'aviv', '0585572008', '1999-09-09', '5828465095', NULL, '2026-06-02 12:23:36', '2026-06-02 12:23:36', 'active', NULL),
-('m2', 'loayKh@clinic.com', '$2b$10$NAfG24Hz.0.R6VZ5.ahUbuvWe3wkc7OoYmuO8HHY68RZVs85Pinju', 'manager', 'Loay', 'Khoury', '0526643414', '1997-02-25', '999999999', NULL, '2026-04-30 12:30:53', '2026-04-30 12:32:44', 'active', NULL),
-('p1', 'nour.ali@example.com', '$2b$10$patient1hashedpassword', 'patient', 'Nour', 'Ali', '050-1000001', '1999-04-03', '100000001', 'https://example.com/avatar/p1.png', '2026-04-23 10:17:38', '2026-04-23 10:17:38', 'active', NULL),
-('p10', 'yousef.ghattas@example.com', '$2b$10$patient10hashedpassword', 'patient', 'Yousef', 'Ghattas', '050-1000010', '1984-04-28', '100000010', 'https://example.com/avatar/p10.png', '2026-04-23 10:17:38', '2026-04-23 10:17:38', 'active', NULL),
-('p11', 'amal.habib@example.com', '$2b$10$patient11hashedpassword', 'patient', 'Amal', 'Habib', '050-1000011', '1992-06-06', '100000011', 'https://example.com/avatar/p11.png', '2026-04-23 10:17:38', '2026-04-23 10:17:38', 'active', NULL),
-('p12', 'fadi.nakhleh@example.com', '$2b$10$patient12hashedpassword', 'patient', 'Fadi', 'Nakhleh', '050-1000012', '1989-01-19', '100000012', 'https://example.com/avatar/p12.png', '2026-04-23 10:17:38', '2026-04-23 10:17:38', 'active', NULL),
-('p13', 'huda.saba@example.com', '$2b$10$patient13hashedpassword', 'patient', 'Huda', 'Saba', '050-1000013', '1996-07-01', '100000013', 'https://example.com/avatar/p13.png', '2026-04-23 10:17:38', '2026-04-23 10:17:38', 'active', NULL),
-('p14', 'tarek.boulos@example.com', '$2b$10$patient14hashedpassword', 'patient', 'Tarek', 'Boulos', '050-1000014', '1987-08-09', '100000014', 'https://example.com/avatar/p14.png', '2026-04-23 10:17:38', '2026-04-23 10:17:38', 'active', NULL),
-('p15', 'mira.shahin@example.com', '$2b$10$patient15hashedpassword', 'patient', 'Mira', 'Shahin', '050-1000015', '2002-02-25', '100000015', 'https://example.com/avatar/p15.png', '2026-04-23 10:17:38', '2026-04-23 10:17:38', 'active', NULL),
-('p16', 'mohammedRayan@test.com', '$2b$10$c7RC.cYOogK0vcgzLH8wJeUYasbg5MdDfkuSW7ST952XxAdwlOYaq', 'patient', 'Mohammed', 'Rayan', '0501234567', '2005-07-17', '123456789', 'data:image/jpeg;base64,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', '2026-04-30 10:33:39', '2026-07-22 11:48:00', 'active', NULL),
-('p17781529662076677', 'larakh51@gmail.com', '$2b$10$68S8JMQ3ITG403ZUBelOzuNpV4ahcKst7u0YWC7svwSpsXSQB0F5W', 'patient', 'Lara', 'kh', '', '2026-05-25', '23112332', NULL, '2026-05-07 11:22:46', '2026-05-19 11:24:55', 'active', NULL),
-('p17847259248565537', 'Eessa@clinic.com', '$2b$10$VQddo3RSKbXZrt0MphMCXeiH4N1GqjfVboD7XDc4gS1BHpKd8vxLa', 'patient', 'Eessa', 'Lwabne', '0567854321', '2003-01-18', '214563789', NULL, '2026-07-22 13:12:04', '2026-07-27 17:51:15', 'active', '2026-07-27 20:51:15'),
-('p17870633162691896', 'noorsuboh123n@gmail.com', '$2b$10$6FV7oVraoV.zqVg68f3Xu.483Ih7WK9XRAMXnaTKyOLUubTBQx43.', 'patient', 'Noor', 'Suboh', NULL, '2003-12-08', '987654321', NULL, '2026-08-18 14:28:36', '2026-08-18 14:28:36', 'active', NULL),
-('p17875706243485919', 'asalah.suboh@gmail.com', '$2b$10$ETY7NZKtxEdigAgOjM2BI.EOCtL4wT9b0qMDF9FTy0gffRCbVf9a6', 'patient', 'Asalah', 'Suboh', '0585667896', '1992-08-01', '456738796', NULL, '2026-08-24 11:23:44', '2026-08-24 11:25:14', 'active', NULL),
-('p17875712675965434', 'nonasuboh123@gmail.com', '$2b$10$Y0sSTJGr7QwCBvTO5k8qouJswe2QPzJtYuqRrwBhTrDHePfYq7oma', 'patient', 'Anwar', 'Suboh', '0526213337', '1997-11-11', '432687888', NULL, '2026-08-24 11:34:27', '2026-08-24 11:34:27', 'active', NULL),
-('p2', 'sara.kanaan@example.com', '$2b$10$patient2hashedpassword', 'patient', 'Sara', 'Kanaan', '050-1000002', '1995-12-12', '100000002', 'https://example.com/avatar/p2.png', '2026-04-23 10:17:38', '2026-04-23 10:17:38', 'active', NULL),
-('p3', 'omar.hanna@example.com', '$2b$10$patient3hashedpassword', 'patient', 'Omar', 'Hanna', '050-1000003', '1988-07-22', '100000003', 'https://example.com/avatar/p3.png', '2026-04-23 10:17:38', '2026-04-23 10:17:38', 'active', NULL),
-('p4', 'maya.issa@example.com', '$2b$10$patient4hashedpassword', 'patient', 'Maya', 'Issa', '050-1000004', '2001-10-30', '100000004', 'https://example.com/avatar/p4.png', '2026-04-23 10:17:38', '2026-04-23 10:17:38', 'active', NULL),
-('p5', 'leen.jaber@example.com', '$2b$10$patient5hashedpassword', 'patient', 'Leen', 'Jaber', '050-1000005', '1993-02-17', '100000005', 'https://example.com/avatar/p5.png', '2026-04-23 10:17:38', '2026-04-23 10:17:38', 'active', NULL),
-('p6', 'karim.salem@example.com', '$2b$10$patient6hashedpassword', 'patient', 'Karim', 'Salem', '050-1000006', '1986-09-05', '100000006', 'https://example.com/avatar/p6.png', '2026-04-23 10:17:38', '2026-04-23 10:17:38', 'active', NULL),
-('p7', 'rana.toma@example.com', '$2b$10$patient7hashedpassword', 'patient', 'Rana', 'Toma', '050-1000007', '1997-03-08', '100000007', 'https://example.com/avatar/p7.png', '2026-04-23 10:17:38', '2026-04-23 10:17:38', 'active', NULL),
-('p8', 'jad.mansour@example.com', '$2b$10$patient8hashedpassword', 'patient', 'Jad', 'Mansour', '050-1000008', '1990-11-26', '100000008', 'https://example.com/avatar/p8.png', '2026-04-23 10:17:38', '2026-04-23 10:17:38', 'active', NULL),
-('p9', 'dana.farah@example.com', '$2b$10$patient9hashedpassword', 'patient', 'Dana', 'Farah', '050-1000009', '2000-05-14', '100000009', 'https://example.com/avatar/p9.png', '2026-04-23 10:17:38', '2026-04-23 10:17:38', 'active', NULL);
+INSERT INTO `users` (`id`, `email`, `password`, `role`, `first_name`, `last_name`, `phone`, `birth_date`, `id_number`, `status`) VALUES
+('m2', 'loay_kh_1997@hotmail.com', '$2b$10$KmjfZ1VgUAslOeM4mKRbNOq9HO6wuisjjETjnmUWSHRi1xURCL4N2', 'manager', 'Loay', 'Khoury', NULL, '1997-02-25', NULL, 'active'),
+('d17799719098443667', 'hasanromar2002@gmail.com', '$2b$10$wEZ3Iriif5FpyTboy0QTwetHWKv2UfJT/5TLcW/gxp5Z0Vn6Nl/vK', 'doctor', 'Hasan', 'Omar', NULL, '2002-06-23', NULL, 'active'),
+('d202612020000001', 'kamal.khoury.61@hotmail.com', '$2b$10$F9G02iiO6tjcv6aZY2chLO3OuDrIwcxU8kVC25Gs5QcmXbWm1wfX2', 'doctor', 'Kamal', 'Khoury', NULL, '1961-09-13', NULL, 'active'),
+('d202612020000002', 'eliaskhr125@gmail.com', '$2b$10$VvdI2J1S36FnoJDvUkqFb.Ft8MYlhnMhjjnkrKnct4CGMHK0ESMn2', 'doctor', 'Elias', 'Khoury', NULL, '1995-04-22', NULL, 'active'),
+('p202612020000001', 'mh835312@gmail.com', '$2b$10$dt.r6Ghmz1T6cg/9nXVlfeSjFuz616mRvqYlysZGw4FAGjE9m8J4.', 'patient', 'Mahmood', 'Hamed', NULL, '2001-10-29', NULL, 'active'),
+('p17781529662076677', 'larakh51@gmail.com', '$2b$10$ut9XQ42IyOkksoafK.TiKeKaoJFl2hwN8ZO3./4p4iPmcOQH07VPy', 'patient', 'Lara', 'Khoury', NULL, '2001-01-05', NULL, 'active'),
+('p202612020000002', 'weammakhoul1@gmail.com', '$2b$10$GQWTuZNRsi/glaj7maK5ou5eqcFlHsI3UQufZzdpuZyMKPwX282Uu', 'patient', 'Weam', 'Makhoul', NULL, '1999-09-23', NULL, 'active'),
+('p202612020000003', 'linakh30@hotmail.com', '$2b$10$ZiuUXWIVKFouNl7TLMPXv.xME3UZpiW6JWHdRhTsvEl3uR.ozg1Ce', 'patient', 'Lina', 'Khoury', NULL, '1971-12-30', NULL, 'active'),
+('p17870633162691896', 'noorsuboh123n@gmail.com', '$2b$10$t4MZTf5wO7TClWN8mgyYcOd70mBAGkNQZ4uPq5touedElIzhFW7kK', 'patient', 'Noor', 'Suboh', NULL, '2003-12-08', NULL, 'active');
 
 -- --------------------------------------------------------
 
@@ -745,6 +574,19 @@ ALTER TABLE `treatments`
   ADD CONSTRAINT `fk_treatments_appointment` FOREIGN KEY (`appointment_id`) REFERENCES `appointments` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_treatments_doctor` FOREIGN KEY (`doctor_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_treatments_patient` FOREIGN KEY (`patient_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+INSERT INTO `doctor_availability` (`doctor_id`, `day_name`, `opening_time`, `closing_time`, `is_active`) VALUES
+('d202612020000001', 'Sunday', '09:00:00', '19:00:00', 1),
+('d202612020000001', 'Monday', '09:00:00', '19:00:00', 1),
+('d202612020000001', 'Tuesday', '09:00:00', '19:00:00', 1),
+('d202612020000001', 'Wednesday', '09:00:00', '19:00:00', 1),
+('d202612020000001', 'Thursday', '09:00:00', '19:00:00', 1),
+('d202612020000001', 'Friday', '09:00:00', '14:00:00', 1),
+('d202612020000002', 'Sunday', '09:00:00', '19:00:00', 1),
+('d202612020000002', 'Monday', '09:00:00', '19:00:00', 1),
+('d202612020000002', 'Tuesday', '09:00:00', '19:00:00', 1),
+('d202612020000002', 'Wednesday', '09:00:00', '19:00:00', 1),
+('d202612020000002', 'Thursday', '09:00:00', '19:00:00', 1),
+('d202612020000002', 'Friday', '09:00:00', '14:00:00', 1);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
