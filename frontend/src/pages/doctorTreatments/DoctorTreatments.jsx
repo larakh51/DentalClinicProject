@@ -139,7 +139,6 @@ function DoctorTreatments() {
                       </div>
 
                       <div className={styles.costBadge}>
-                        <DollarSign size={14} />
                         <span>₪{treatment.cost || 0}</span>
                       </div>
                     </div>
