@@ -195,6 +195,11 @@ function ManagerDashboard() {
   const [chartLoading, setChartLoading] = useState(false);
   const [chartError, setChartError] = useState("");
 
+  const [dashboardErrors, setDashboardErrors] = useState({});
+  const [partialPayments, setPartialPayments] = useState([]);
+  const [paymentsError, setPaymentsError] = useState(false);
+  const [paymentsLoading, setPaymentsLoading] = useState(false);
+
   useEffect(() => {
     const loadDashboardData = async () => {
       try {
@@ -202,25 +207,8 @@ function ManagerDashboard() {
         setAppointments(appointmentsRes.data || []);
       } catch (error) {
         console.log("Failed to load appointments", error);
-
-        setAppointments([
-          {
-            id: "a1",
-            date: "2026-03-26",
-            time: "10:00",
-            patient_name: "Sarah Cohen",
-            treatment_type: "Cleaning & Check-up",
-            status: "confirmed",
-          },
-          {
-            id: "a2",
-            date: "2026-03-26",
-            time: "14:00",
-            patient_name: "Michael Rosenberg",
-            treatment_type: "Root Canal",
-            status: "scheduled",
-          },
-        ]);
+        setAppointments([]);
+        setDashboardErrors((previous) => ({ ...previous, appointments: true }));
       }
 
       try {
@@ -231,74 +219,47 @@ function ManagerDashboard() {
         setStaff(users.filter((item) => item.role === "doctor"));
       } catch (error) {
         console.log("Failed to load users", error);
-
-        setPatients(new Array(15).fill(null));
-
-        setStaff([
-          {
-            id: "d1",
-            first_name: "David",
-            last_name: "Levi",
-            email: "doctor@demo.com",
-          },
-          {
-            id: "d2",
-            first_name: "Maya",
-            last_name: "Goldstein",
-            email: "doctor2@demo.com",
-          },
-          {
-            id: "d3",
-            first_name: "Yaron",
-            last_name: "Cohen",
-            email: "doctor3@demo.com",
-          },
-        ]);
+        setPatients([]);
+        setStaff([]);
+        setDashboardErrors((previous) => ({ ...previous, users: true }));
       }
 
       try {
         const invoicesRes = await api.get("/invoices");
-        setInvoices(invoicesRes.data || []);
+        const loadedInvoices = invoicesRes.data || [];
+        const partialPatientIds = [
+          ...new Set(
+            loadedInvoices
+              .filter((invoice) => invoice.status === "partial")
+              .map((invoice) => invoice.patient_id),
+          ),
+        ];
+
+        setPaymentsLoading(partialPatientIds.length > 0);
+        setInvoices(loadedInvoices);
+
+        if (partialPatientIds.length > 0) {
+          try {
+            const responses = await Promise.all(
+              partialPatientIds.map((patientId) =>
+                api.get(`/invoices/payments/patient/${patientId}`),
+              ),
+            );
+            if (responses.some((response) => !Array.isArray(response.data))) {
+              throw new Error("Invalid payment history response");
+            }
+            setPartialPayments(responses.flatMap((response) => response.data));
+          } catch (error) {
+            console.log("Failed to load partial payments", error);
+            setPaymentsError(true);
+          } finally {
+            setPaymentsLoading(false);
+          }
+        }
       } catch (error) {
         console.log("Failed to load invoices", error);
-
-        setInvoices([
-          {
-            id: "inv1",
-            patient_name: "Noa Shapiro",
-            date: "2026-03-27",
-            amount: 150,
-            status: "pending",
-          },
-          {
-            id: "inv2",
-            patient_name: "David Katz",
-            date: "2026-03-26",
-            amount: 1500,
-            status: "pending",
-          },
-          {
-            id: "inv3",
-            patient_name: "Moshe Azoulay",
-            date: "2026-03-22",
-            amount: 950,
-            status: "pending",
-          },
-          {
-            id: "inv4",
-            patient_name: "Rina Shalev",
-            date: "2026-03-21",
-            amount: 380,
-            status: "paid",
-          },
-          {
-            id: "inv5",
-            patient_name: "Yossi Hazan",
-            date: "2026-03-19",
-            amount: 1200,
-            status: "pending",
-          },
-        ]);
+        setInvoices([]);
+        setDashboardErrors((previous) => ({ ...previous, invoices: true }));
       }
     };
 
@@ -846,21 +807,48 @@ function ManagerDashboard() {
     (appointment) => appointment.status === "confirmed",
   );
 
-  const totalRevenue = invoices
-    .filter((invoice) => invoice.status === "paid")
-    .reduce((sum, invoice) => {
-      return sum + Number(invoice.amount || 0);
-    }, 0);
-
-  const pendingPayments = invoices
-    .filter((invoice) => invoice.status === "pending")
-    .reduce((sum, invoice) => {
-      return sum + Number(invoice.amount || 0);
-    }, 0);
-
-  const pendingInvoices = invoices.filter(
-    (invoice) => invoice.status === "pending",
+  const weekStart = getPeriodRange("week").start;
+  const weekStartKey = toSqlDate(weekStart);
+  const hasPatientDates = patients.every((patient) =>
+    getDateKey(patient.created_at),
   );
+  const newPatientsThisWeek = patients.filter((patient) => {
+    const createdDate = getDateKey(patient.created_at);
+    return createdDate >= weekStartKey && createdDate <= today;
+  }).length;
+
+  const totalRevenue = invoices.reduce((sum, invoice) => {
+    return sum + Number(invoice.amount || 0);
+  }, 0);
+
+  const paidAmountForInvoice = (invoice) => {
+    if (invoice.status === "paid") return Number(invoice.amount || 0);
+    if (invoice.status !== "partial") return 0;
+
+    const paid = partialPayments
+      .filter((payment) => payment.invoice_id === invoice.id)
+      .reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+
+    return Math.min(Number(invoice.amount || 0), paid);
+  };
+
+  const collected = invoices.reduce((sum, invoice) => {
+    return sum + paidAmountForInvoice(invoice);
+  }, 0);
+
+  const pendingInvoices = invoices.filter((invoice) =>
+    ["pending", "overdue", "unpaid", "partial"].includes(invoice.status),
+  );
+
+  const pendingPayments = pendingInvoices.reduce((sum, invoice) => {
+    return (
+      sum +
+      Math.max(0, Number(invoice.amount || 0) - paidAmountForInvoice(invoice))
+    );
+  }, 0);
+
+  const financialDataUnavailable =
+    dashboardErrors.invoices || paymentsError || paymentsLoading;
 
   const formatDate = (date) => {
     if (!date) return "";
@@ -886,13 +874,24 @@ function ManagerDashboard() {
             <p>System overview and analytics</p>
           </div>
 
+          {(Object.keys(dashboardErrors).length > 0 || paymentsError) && (
+            <p role="alert">
+              Some dashboard data could not be loaded. Please refresh and try
+              again.
+            </p>
+          )}
+
           <section className={styles.statsGrid}>
             <div className={`${styles.statCard} ${styles.blue}`}>
               <div>
                 <h3>Total Patients</h3>
-                <strong>{patients.length}</strong>
+                <strong>{dashboardErrors.users ? "—" : patients.length}</strong>
                 <p>Registered patients</p>
-                <span className={styles.greenSmall}>↗ +3 this week</span>
+                <span className={styles.greenSmall}>
+                  {dashboardErrors.users || !hasPatientDates
+                    ? "Weekly data unavailable"
+                    : `↗ +${newPatientsThisWeek} this week`}
+                </span>
               </div>
 
               <div className={styles.iconBoxBlue}>
@@ -903,11 +902,16 @@ function ManagerDashboard() {
             <div className={`${styles.statCard} ${styles.purple}`}>
               <div>
                 <h3>Today's Appointments</h3>
-                <strong>{todayAppointments.length}</strong>
+                <strong>
+                  {dashboardErrors.appointments
+                    ? "—"
+                    : todayAppointments.length}
+                </strong>
                 <p>Scheduled for today</p>
 
                 <span className={styles.greenBadge}>
-                  {confirmedToday.length} confirmed
+                  {dashboardErrors.appointments ? "—" : confirmedToday.length}{" "}
+                  confirmed
                 </span>
               </div>
 
@@ -921,11 +925,18 @@ function ManagerDashboard() {
                 <h3>Total Revenue</h3>
 
                 <strong className={styles.greenText}>
-                  ₪{totalRevenue || 7020}
+                  {dashboardErrors.invoices
+                    ? "—"
+                    : `₪${totalRevenue.toLocaleString("en-IL", { maximumFractionDigits: 2 })}`}
                 </strong>
 
                 <p>All time</p>
-                <span>₪3,020 collected</span>
+                <span>
+                  {financialDataUnavailable
+                    ? "—"
+                    : `₪${collected.toLocaleString("en-IL", { maximumFractionDigits: 2 })}`}{" "}
+                  collected
+                </span>
               </div>
 
               <div className={styles.iconBoxGreen}>
@@ -938,12 +949,17 @@ function ManagerDashboard() {
                 <h3>Pending Payments</h3>
 
                 <strong className={styles.orangeText}>
-                  ₪{pendingPayments || 4000}
+                  {financialDataUnavailable
+                    ? "—"
+                    : `₪${pendingPayments.toLocaleString("en-IL", { maximumFractionDigits: 2 })}`}
                 </strong>
 
                 <p>To be collected</p>
 
-                <span>{pendingInvoices.length || 5} invoices</span>
+                <span>
+                  {dashboardErrors.invoices ? "—" : pendingInvoices.length}{" "}
+                  invoices
+                </span>
               </div>
 
               <div className={styles.iconBoxOrange}>
@@ -1416,8 +1432,7 @@ function ManagerDashboard() {
 
                       <div>
                         <h3>
-                          Dr. {doctor?.first_name || "David"}{" "}
-                          {doctor?.last_name || "Levi"}
+                          Dr. {doctor.first_name} {doctor.last_name}
                         </h3>
 
                         <p>Dentist</p>
@@ -1425,7 +1440,16 @@ function ManagerDashboard() {
                     </div>
 
                     <div className={styles.staffRight}>
-                      <strong>0 appointments</strong>
+                      <strong>
+                        {dashboardErrors.appointments
+                          ? "—"
+                          : todayAppointments.filter(
+                              (appointment) =>
+                                appointment.doctor_id === doctor.id &&
+                                appointment.status !== "cancelled",
+                            ).length}{" "}
+                        appointments
+                      </strong>
                       <p>today</p>
                       <span></span>
                     </div>
@@ -1443,7 +1467,9 @@ function ManagerDashboard() {
 
               <div>
                 <h3>Manage Patients</h3>
-                <p>{patients.length} total patients</p>
+                <p>
+                  {dashboardErrors.users ? "—" : patients.length} total patients
+                </p>
               </div>
             </button>
 
@@ -1465,7 +1491,12 @@ function ManagerDashboard() {
 
               <div>
                 <h3>Finance</h3>
-                <p>₪{totalRevenue || 7020} revenue</p>
+                <p>
+                  {dashboardErrors.invoices
+                    ? "—"
+                    : `₪${totalRevenue.toLocaleString("en-IL", { maximumFractionDigits: 2 })}`}{" "}
+                  revenue
+                </p>
               </div>
             </button>
           </section>

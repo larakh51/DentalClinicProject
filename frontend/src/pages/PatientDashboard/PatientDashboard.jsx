@@ -128,7 +128,7 @@ function PatientDashboard() {
 
   const allergies = medicalRecord?.allergies || "None reported";
 
-  const conditions = medicalRecord?.chronic_diseases || "None reported";
+  const conditions = medicalRecord?.conditions || "None reported";
 
   const medications = medicalRecord?.medications || "None reported";
 
