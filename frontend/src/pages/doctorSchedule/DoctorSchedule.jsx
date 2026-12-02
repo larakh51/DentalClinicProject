@@ -152,7 +152,7 @@ function DoctorSchedule() {
 
     const appointmentDate = formatInputDate(appointment.date);
 
-    if (status === "completed") {
+    if (status === "completed" || status === "cancelled") {
       return false;
     }
 
@@ -615,7 +615,6 @@ function DoctorSchedule() {
                   <option value="all">All</option>
                   <option value="scheduled">Scheduled</option>
                   <option value="confirmed">Confirmed</option>
-                  <option value="cancelled">Cancelled</option>
                 </select>
               </div>
 
