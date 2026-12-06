@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Search, UserPlus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -21,6 +21,8 @@ function ManagerPatients() {
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [patientDetails, setPatientDetails] = useState(null);
   const [medicalRecord, setMedicalRecord] = useState(null);
+  const [medicalError, setMedicalError] = useState("");
+  const viewRequest = useRef(0);
   const [patientAppointments, setPatientAppointments] = useState([]);
   const [viewLoading, setViewLoading] = useState(false);
 
@@ -83,7 +85,16 @@ function ManagerPatients() {
     return String(time).slice(0, 5);
   };
 
+  const formatMedicalList = (list) =>
+    !Array.isArray(list)
+      ? "Not recorded"
+      : list.length
+        ? list.join(", ")
+        : "None reported";
+
   const openPatientView = async (patient) => {
+    const requestId = ++viewRequest.current;
+    setMedicalError("");
     setSelectedPatient(patient);
     setPatientDetails(patient);
     setMedicalRecord(null);
@@ -99,12 +110,23 @@ function ManagerPatients() {
           api.get(`/appointments?patientId=${patient.id}`),
         ]);
 
+      if (requestId !== viewRequest.current) return;
+
       if (userResult.status === "fulfilled") {
         setPatientDetails(userResult.value.data || patient);
       }
 
-      if (medicalResult.status === "fulfilled") {
-        setMedicalRecord(medicalResult.value.data?.medicalRecord || null);
+      if (
+        medicalResult.status === "fulfilled" &&
+        medicalResult.value.data &&
+        "medicalRecord" in medicalResult.value.data
+      ) {
+        setMedicalRecord(medicalResult.value.data.medicalRecord);
+      } else {
+        setMedicalError(
+          medicalResult.reason?.response?.data?.message ||
+            "Failed to load medical record",
+        );
       }
 
       if (appointmentsResult.status === "fulfilled") {
@@ -115,14 +137,18 @@ function ManagerPatients() {
         );
       }
     } catch (err) {
+      if (requestId !== viewRequest.current) return;
+      setMedicalError("Failed to load medical record");
       console.log("Failed to load patient details", err);
       setError("Failed to load patient details");
     } finally {
-      setViewLoading(false);
+      if (requestId === viewRequest.current) setViewLoading(false);
     }
   };
 
   const closePatientView = () => {
+    viewRequest.current += 1;
+    setMedicalError("");
     setSelectedPatient(null);
     setPatientDetails(null);
     setMedicalRecord(null);
@@ -318,24 +344,38 @@ function ManagerPatients() {
                   </div>
 
                   <div className={styles.recordSection}>
-                    <h3>Medical Information</h3>
-
-                    <div className={styles.medicalItem}>
-                      <span>Allergies</span>
-                      <p>{medicalRecord?.allergies || "None reported"}</p>
-                    </div>
-
-                    <div className={styles.medicalItem}>
-                      <span>Chronic Diseases</span>
-                      <p>
-                        {medicalRecord?.chronic_diseases || "None reported"}
-                      </p>
-                    </div>
-
-                    <div className={styles.medicalItem}>
-                      <span>Notes</span>
-                      <p>{medicalRecord?.notes || "No notes"}</p>
-                    </div>
+                    <h3>Medical Information (read-only)</h3>
+                    {medicalError ? (
+                      <div className={styles.errorBox} role="alert">
+                        {medicalError}
+                      </div>
+                    ) : (
+                      <>
+                        {!medicalRecord && (
+                          <p>No medical record has been created yet.</p>
+                        )}
+                        <div className={styles.medicalItem}>
+                          <span>Blood Type</span>
+                          <p>{medicalRecord?.blood_type || "Not recorded"}</p>
+                        </div>
+                        <div className={styles.medicalItem}>
+                          <span>Allergies</span>
+                          <p>{formatMedicalList(medicalRecord?.allergies)}</p>
+                        </div>
+                        <div className={styles.medicalItem}>
+                          <span>Medical Conditions</span>
+                          <p>{formatMedicalList(medicalRecord?.conditions)}</p>
+                        </div>
+                        <div className={styles.medicalItem}>
+                          <span>Current Medications</span>
+                          <p>{formatMedicalList(medicalRecord?.medications)}</p>
+                        </div>
+                        <div className={styles.medicalItem}>
+                          <span>Notes</span>
+                          <p>{medicalRecord?.notes || "No notes recorded"}</p>
+                        </div>
+                      </>
+                    )}
                   </div>
 
                   <div className={styles.appointmentsSection}>

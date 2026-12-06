@@ -85,7 +85,8 @@ const getPatientByIdNumber = async (req, res) => {
 
 const getPatientsForDoctor = async (req, res) => {
   try {
-    const { doctorId } = req.query;
+    const doctorId =
+      req.user.role === "doctor" ? req.user.id : req.query.doctorId;
 
     let sql = `
       SELECT 
@@ -99,8 +100,9 @@ const getPatientsForDoctor = async (req, res) => {
         u.avatar,
         COUNT(a.id) AS appointments_count,
         CASE
-          WHEN mr.allergies IS NOT NULL AND mr.allergies != '' THEN 1
-          ELSE 0
+          WHEN JSON_TYPE(mr.allergies) = 'ARRAY' THEN
+            CASE WHEN JSON_LENGTH(mr.allergies) > 0 THEN 1 ELSE 0 END
+          ELSE NULL
         END AS has_allergies
       FROM users u
       LEFT JOIN appointments a
@@ -115,6 +117,15 @@ const getPatientsForDoctor = async (req, res) => {
     if (doctorId) {
       sql += " AND a.doctor_id = ?";
       params.push(doctorId);
+    }
+
+    if (req.user.role === "doctor") {
+      sql += ` AND EXISTS (
+        SELECT 1 FROM appointments link
+        WHERE link.patient_id = u.id AND link.doctor_id = ?
+          AND link.status <> 'cancelled'
+      )`;
+      params.push(req.user.id);
     }
 
     sql += `

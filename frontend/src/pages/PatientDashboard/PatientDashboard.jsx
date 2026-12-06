@@ -24,8 +24,12 @@ function PatientDashboard() {
   const [invoices, setInvoices] = useState([]);
   const [treatments, setTreatments] = useState([]);
   const [medicalRecord, setMedicalRecord] = useState(null);
+  const [medicalStatus, setMedicalStatus] = useState("loading");
 
   useEffect(() => {
+    let ignore = false;
+    setMedicalRecord(null);
+    setMedicalStatus("loading");
     const loadDashboardData = async () => {
       if (!user?.id) return;
 
@@ -37,6 +41,8 @@ function PatientDashboard() {
             api.get(`/treatments?patientId=${user.id}`),
             api.get(`/medical-records/patient/${user.id}`),
           ]);
+
+        if (ignore) return;
 
         if (appointmentsRes.status === "fulfilled") {
           setAppointments(
@@ -64,17 +70,27 @@ function PatientDashboard() {
           const recordData = medicalRecordRes.value.data;
 
           setMedicalRecord(recordData.medicalRecord || null);
+          setMedicalStatus("ready");
 
           if (Array.isArray(recordData.treatments)) {
             setTreatments(recordData.treatments);
           }
+        } else {
+          setMedicalRecord(null);
+          setMedicalStatus("error");
         }
       } catch (error) {
+        if (ignore) return;
+        setMedicalRecord(null);
+        setMedicalStatus("error");
         console.log("Failed to load patient dashboard", error);
       }
     };
 
     loadDashboardData();
+    return () => {
+      ignore = true;
+    };
   }, [user]);
 
   const today = new Date().toISOString().split("T")[0];
@@ -126,11 +142,15 @@ function PatientDashboard() {
 
   const nextAppointment = upcomingAppointments[0];
 
-  const allergies = medicalRecord?.allergies || "None reported";
-
-  const conditions = medicalRecord?.conditions || "None reported";
-
-  const medications = medicalRecord?.medications || "None reported";
+  const formatMedicalList = (list) => {
+    if (medicalStatus === "loading") return "Loading...";
+    if (medicalStatus === "error") return "Unavailable";
+    if (!Array.isArray(list)) return "Not recorded";
+    return list.length ? list.join(", ") : "None reported";
+  };
+  const allergies = formatMedicalList(medicalRecord?.allergies);
+  const conditions = formatMedicalList(medicalRecord?.conditions);
+  const medications = formatMedicalList(medicalRecord?.medications);
 
   return (
     <div className={styles.page}>
