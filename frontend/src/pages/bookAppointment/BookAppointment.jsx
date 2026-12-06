@@ -76,6 +76,35 @@ const TIME_SLOTS = [
 const CLINIC_CLOSING_TIME = "19:00";
 const SHORT_DAY_CLOSING_TIME = "14:00";
 
+const WEEK_DAY_NAMES = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+const DOCTOR_INACTIVE_DAY_MESSAGE =
+  "The selected doctor does not work on this day";
+
+const weeklyTimeToSeconds = (time) => {
+  const match = /^(\d{1,2}):([0-5]\d)(?::([0-5]\d))?$/.exec(String(time || ""));
+  if (!match || Number(match[1]) > 23) return NaN;
+  return (
+    Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3] || 0)
+  );
+};
+
+const DOCTOR_TIME_OFF_MESSAGE =
+  "The selected doctor is on approved time off on this date";
+
+// The API returns YYYY-MM-DD strings, so the comparisons are inclusive
+// and independent of UTC/time-zone conversion.
+const isDateInTimeOff = (date, ranges) =>
+  Boolean(date) &&
+  ranges.some((range) => date >= range.start_date && date <= range.end_date);
+
 const normalizeCalendarDate = (date) => {
   if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
     return null;
@@ -141,6 +170,15 @@ function BookAppointment() {
   const [bookedAppointments, setBookedAppointments] = useState([]);
   const [vatPercentage, setVatPercentage] = useState("18");
 
+  const [doctorTimeOff, setDoctorTimeOff] = useState({
+    doctorId: "",
+    ranges: [],
+    weeklySchedule: [],
+    error: "",
+    ready: false,
+  });
+  const [timeOffReload, setTimeOffReload] = useState(0);
+
   const [form, setForm] = useState({
     patientIdNumber: "",
     treatmentTypeId: "",
@@ -162,6 +200,33 @@ function BookAppointment() {
 
     return `${year}-${month}-${day}`;
   };
+
+  const isDoctorTimeOffReady =
+    doctorTimeOff.doctorId === form.doctorId && doctorTimeOff.ready;
+
+  const timeOffError =
+    doctorTimeOff.doctorId === form.doctorId ? doctorTimeOff.error : "";
+
+  const isDoctorOnTimeOff = (date) =>
+    isDoctorTimeOffReady && isDateInTimeOff(date, doctorTimeOff.ranges);
+
+  const getDoctorWorkingDay = (date) => {
+    if (!date || !isDoctorTimeOffReady) return null;
+    const dayName = WEEK_DAY_NAMES[new Date(`${date}T12:00:00`).getDay()];
+    return doctorTimeOff.weeklySchedule.find((day) => day.day_name === dayName);
+  };
+
+  const isDoctorInactiveDay = (date) => {
+    if (!date || !isDoctorTimeOffReady) return false;
+    const day = getDoctorWorkingDay(date);
+    return !day || Number(day.is_active) !== 1;
+  };
+
+  const isTimeOffBlockingSelection =
+    Boolean(form.doctorId) &&
+    (!isDoctorTimeOffReady ||
+      isDoctorOnTimeOff(form.date) ||
+      isDoctorInactiveDay(form.date));
 
   const today = formatLocalDate(new Date());
 
@@ -302,8 +367,29 @@ function BookAppointment() {
     return Boolean(getSlotConflict(slot));
   };
 
+  const isOutsideDoctorWorkingHours = (slot) => {
+    if (!form.date || !selectedTreatment || !isDoctorTimeOffReady) return false;
+    const day = getDoctorWorkingDay(form.date);
+    if (!day || Number(day.is_active) !== 1) return true;
+
+    const start = weeklyTimeToSeconds(slot);
+    const end = start + Number(selectedTreatment.duration_minutes || 30) * 60;
+    const opening = weeklyTimeToSeconds(day.opening_time);
+    const closing = weeklyTimeToSeconds(day.closing_time);
+
+    return (
+      ![start, end, opening, closing].every(Number.isFinite) ||
+      end <= start ||
+      closing <= opening ||
+      start < opening ||
+      end > closing
+    );
+  };
+
   const isSlotDisabled = (slot) => {
     return (
+      isTimeOffBlockingSelection ||
+      isOutsideDoctorWorkingHours(slot) ||
       isClinicClosedOnSelectedDate() ||
       isPastSlot(slot) ||
       isSlotBooked(slot) ||
@@ -361,6 +447,66 @@ function BookAppointment() {
     }));
   }, [isDoctor, user?.id]);
 
+  // Load approved leave and weekly working hours for the selected doctor.
+  useEffect(() => {
+    const doctorId = form.doctorId;
+    let ignore = false;
+
+    setDoctorTimeOff({
+      doctorId,
+      ranges: [],
+      weeklySchedule: [],
+      error: "",
+      ready: false,
+    });
+
+    if (!doctorId) return;
+
+    const loadApprovedTimeOff = async () => {
+      try {
+        const [res, weeklyRes] = await Promise.all([
+          api.get(
+            `/appointments/doctor-time-off/${encodeURIComponent(doctorId)}`,
+          ),
+          api.get(
+            `/availability/doctor/${encodeURIComponent(doctorId)}/weekly`,
+          ),
+        ]);
+
+        if (!Array.isArray(res.data) || !Array.isArray(weeklyRes.data)) {
+          throw new Error("Invalid doctor availability response");
+        }
+
+        if (!ignore) {
+          setDoctorTimeOff({
+            doctorId,
+            ranges: res.data,
+            weeklySchedule: weeklyRes.data,
+            error: "",
+            ready: true,
+          });
+        }
+      } catch (err) {
+        if (!ignore) {
+          console.log("Failed to load approved time off", err);
+          setDoctorTimeOff({
+            doctorId,
+            ranges: [],
+            weeklySchedule: [],
+            error: "Failed to load doctor availability. Please retry.",
+            ready: false,
+          });
+        }
+      }
+    };
+
+    loadApprovedTimeOff();
+
+    return () => {
+      ignore = true;
+    };
+  }, [form.doctorId, timeOffReload]);
+
   useEffect(() => {
     const loadBookedAppointments = async () => {
       if (!form.doctorId || !form.date) {
@@ -403,9 +549,28 @@ function BookAppointment() {
         time: "",
       }));
     }
-  }, [bookedAppointments, form.treatmentTypeId, form.date]);
+  }, [bookedAppointments, form.treatmentTypeId, form.date, doctorTimeOff]);
 
   const handleDateChange = (date) => {
+    if (date && isDoctorOnTimeOff(formatLocalDate(date))) {
+      setError(DOCTOR_TIME_OFF_MESSAGE);
+      setForm((prev) => ({ ...prev, date: "", time: "" }));
+      return;
+    }
+
+    if (date && isDoctorInactiveDay(formatLocalDate(date))) {
+      setError(DOCTOR_INACTIVE_DAY_MESSAGE);
+      setForm((prev) => ({ ...prev, date: "", time: "" }));
+      return;
+    }
+
+    if (
+      error === DOCTOR_TIME_OFF_MESSAGE ||
+      error === DOCTOR_INACTIVE_DAY_MESSAGE
+    ) {
+      setError("");
+    }
+
     if (date?.getDay() === 6) {
       return;
     }
@@ -430,6 +595,26 @@ function BookAppointment() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
+    if (
+      name === "doctorId" &&
+      (error === DOCTOR_TIME_OFF_MESSAGE ||
+        error === DOCTOR_INACTIVE_DAY_MESSAGE)
+    ) {
+      setError("");
+    }
+
+    if (name === "date" && isDoctorOnTimeOff(value)) {
+      setError(DOCTOR_TIME_OFF_MESSAGE);
+      setForm((prev) => ({ ...prev, date: "", time: "" }));
+      return;
+    }
+
+    if (name === "date" && isDoctorInactiveDay(value)) {
+      setError(DOCTOR_INACTIVE_DAY_MESSAGE);
+      setForm((prev) => ({ ...prev, date: "", time: "" }));
+      return;
+    }
 
     if (name === "date" && value) {
       const selectedDate = new Date(`${value}T12:00:00`);
@@ -529,6 +714,21 @@ function BookAppointment() {
       return;
     }
 
+    if (!isDoctorTimeOffReady) {
+      setError("Please wait until doctor availability is loaded");
+      return;
+    }
+
+    if (isDoctorOnTimeOff(form.date)) {
+      setError(DOCTOR_TIME_OFF_MESSAGE);
+      return;
+    }
+
+    if (isDoctorInactiveDay(form.date)) {
+      setError(DOCTOR_INACTIVE_DAY_MESSAGE);
+      return;
+    }
+
     if (!form.date || !form.time) {
       setError("Please select date and time");
       return;
@@ -614,6 +814,17 @@ function BookAppointment() {
       }, 1000);
     } catch (err) {
       console.log("BOOK APPOINTMENT ERROR:", err.response?.data || err);
+
+      // A request may have been approved after the calendar was loaded.
+      if (
+        ["DOCTOR_ON_TIME_OFF", "DOCTOR_WEEKLY_UNAVAILABLE"].includes(
+          err.response?.data?.code,
+        )
+      ) {
+        setDoctorTimeOff((prev) => ({ ...prev, ready: false }));
+        setTimeOffReload((prev) => prev + 1);
+        setForm((prev) => ({ ...prev, time: "" }));
+      }
 
       setError(
         err.response?.data?.message ||
@@ -736,17 +947,63 @@ function BookAppointment() {
                   onChange={handleDateChange}
                   minDate={new Date(`${minimumBookingDate}T00:00:00`)}
                   filterDate={(date) =>
-                    date.getDay() !== 6 && !isIsraeliHoliday(date)
+                    date.getDay() !== 6 &&
+                    !isIsraeliHoliday(date) &&
+                    !isDoctorOnTimeOff(formatLocalDate(date)) &&
+                    !isDoctorInactiveDay(formatLocalDate(date))
                   }
+                  disabled={Boolean(form.doctorId) && !isDoctorTimeOffReady}
                   dateFormat="yyyy-MM-dd"
                   name="date"
                   required
                   wrapperClassName={styles.datePickerWrapper}
                 />
+
+                {form.doctorId && !isDoctorTimeOffReady && !timeOffError && (
+                  <p>Loading doctor availability...</p>
+                )}
+
+                {timeOffError && (
+                  <div className={styles.errorBox}>
+                    {timeOffError}{" "}
+                    <button
+                      type="button"
+                      onClick={() => setTimeOffReload((prev) => prev + 1)}
+                    >
+                      Retry
+                    </button>
+                  </div>
+                )}
+
+                {isDoctorTimeOffReady && isDoctorOnTimeOff(form.date) && (
+                  <div className={styles.errorBox}>
+                    {DOCTOR_TIME_OFF_MESSAGE}. Please select another date.
+                  </div>
+                )}
+                {isDoctorInactiveDay(form.date) && (
+                  <div className={styles.errorBox}>
+                    {DOCTOR_INACTIVE_DAY_MESSAGE}. Please select another date.
+                  </div>
+                )}
               </div>
 
               <div className={styles.field}>
                 <label>Select Time *</label>
+
+                {form.date &&
+                  getDoctorWorkingDay(form.date) &&
+                  !isDoctorInactiveDay(form.date) && (
+                    <p>
+                      Doctor working hours:{" "}
+                      {String(
+                        getDoctorWorkingDay(form.date).opening_time,
+                      ).slice(0, 5)}
+                      {" - "}
+                      {String(
+                        getDoctorWorkingDay(form.date).closing_time,
+                      ).slice(0, 5)}
+                    </p>
+                  )}
 
                 <select
                   name="time"
@@ -756,6 +1013,7 @@ function BookAppointment() {
                   disabled={
                     loadingData ||
                     loadingSlots ||
+                    isTimeOffBlockingSelection ||
                     !form.doctorId ||
                     !form.date ||
                     !form.treatmentTypeId
@@ -837,7 +1095,11 @@ function BookAppointment() {
                 <button
                   type="submit"
                   className={styles.confirmBtn}
-                  disabled={loadingData || treatmentTypes.length === 0}
+                  disabled={
+                    loadingData ||
+                    treatmentTypes.length === 0 ||
+                    isTimeOffBlockingSelection
+                  }
                 >
                   <CalendarDays size={17} />
                   Confirm Booking

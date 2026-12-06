@@ -185,9 +185,96 @@ const createTimeOffRequest = async (req, res) => {
   }
 };
 
+// Time Off Requests - manager only (protected by the routes below).
+const getAllTimeOffRequests = async (req, res) => {
+  try {
+    const [requests] = await pool.query(
+      `SELECT t.id, t.doctor_id, t.start_date, t.end_date, t.reason,
+              t.status, t.created_at, u.first_name, u.last_name
+       FROM doctor_time_off t
+       LEFT JOIN users u ON u.id COLLATE utf8mb4_unicode_ci = t.doctor_id COLLATE utf8mb4_unicode_ci
+       ORDER BY CASE WHEN t.status = 'pending' THEN 0 ELSE 1 END,
+                t.created_at DESC`,
+    );
+
+    res.json(requests);
+  } catch (error) {
+    console.error("GET ALL TIME OFF ERROR:", error);
+    res.status(500).json({ message: "Failed to get time off requests" });
+  }
+};
+
+const updateTimeOffStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body || {};
+
+    if (!["approved", "rejected"].includes(status)) {
+      return res.status(400).json({
+        message: "Status must be approved or rejected",
+      });
+    }
+
+    const [result] = await pool.query(
+      `UPDATE doctor_time_off
+       SET status = ?
+       WHERE id = ? AND status = 'pending'`,
+      [status, id],
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(409).json({
+        message: "Request not found or already processed. Please refresh.",
+      });
+    }
+
+    res.json({ message: "Time off request updated successfully", status });
+  } catch (error) {
+    console.error("UPDATE TIME OFF STATUS ERROR:", error);
+    res.status(500).json({ message: "Failed to update time off request" });
+  }
+};
+
+// Read-only weekly availability shared by the manager and booking checks.
+// If a doctor has never configured a schedule, preserve the original defaults.
+const getDoctorWeeklySchedule = async (doctorId) => {
+  const [rows] = await pool.query(
+    `SELECT day_name, opening_time, closing_time, is_active
+     FROM doctor_availability
+     WHERE doctor_id = ?
+     ORDER BY FIELD(day_name, 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'), id`,
+    [doctorId],
+  );
+
+  if (rows.length > 0) return rows;
+
+  return defaultSchedule.map((day) => ({
+    day_name: day.dayName,
+    opening_time: day.openingTime,
+    closing_time: day.closingTime,
+    is_active: day.isActive,
+  }));
+};
+
+const getDoctorWeeklyAvailability = async (req, res) => {
+  try {
+    const schedule = await getDoctorWeeklySchedule(req.params.doctorId);
+    res.json(schedule);
+  } catch (error) {
+    console.error("GET DOCTOR WEEKLY AVAILABILITY ERROR:", error);
+    res
+      .status(500)
+      .json({ message: "Failed to load doctor weekly availability" });
+  }
+};
+
 module.exports = {
   getMyAvailability,
   updateMyAvailability,
   getMyTimeOff,
   createTimeOffRequest,
+  getAllTimeOffRequests,
+  updateTimeOffStatus,
+  getDoctorWeeklySchedule,
+  getDoctorWeeklyAvailability,
 };

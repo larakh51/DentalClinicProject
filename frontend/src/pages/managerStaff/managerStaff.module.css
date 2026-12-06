@@ -422,6 +422,8 @@
 .scheduleModalCard {
   width: 100%;
   max-width: 820px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
   background: #ffffff;
   border-radius: 14px;
   padding: 22px;
@@ -487,6 +489,109 @@
 .cancelled {
   background: #fee2e2;
   color: #dc2626;
+}
+
+/* Time Off Requests - Refresh button */
+
+.cardHeader:has(> .smallEditBtn) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+}
+
+.cardHeader:has(> .smallEditBtn) > h2 {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.cardHeader:has(> .smallEditBtn) > p {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.cardHeader > .smallEditBtn {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  width: auto;
+  min-width: 90px;
+  height: 38px;
+  padding: 0 16px;
+}
+
+.cardHeader > .smallEditBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Today's Availability - dentist cards only */
+.todayAvailability {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  background: #f8fafc;
+  color: #52617a;
+}
+
+.todayAvailability > svg {
+  flex-shrink: 0;
+}
+
+.todayAvailabilityText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.todayAvailabilityText strong {
+  color: #111827;
+  font-size: 14px;
+}
+
+.todayAvailabilityText span {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.todayAvailabilityBadge {
+  flex-shrink: 0;
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #edf2f7;
+  color: #334155;
+}
+
+.todayAvailabilityBadge[data-status="available"] {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.todayAvailabilityBadge[data-status="unavailable"] {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.todayAvailabilityBadge[data-status="outsideHours"] {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+@media (max-width: 420px) {
+  .todayAvailability {
+    flex-wrap: wrap;
+  }
+  .todayAvailabilityBadge {
+    margin-left: 27px;
+  }
 }
 
 @media (max-width: 950px) {
