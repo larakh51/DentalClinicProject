@@ -688,3 +688,112 @@
     align-items: flex-start;
   }
 }
+
+/* Medical record editor - scoped to the existing patient details modal. */
+.medicalSection {
+  margin-top: 24px;
+  border: 1px solid #e5e7eb;
+  border-radius: 11px;
+  padding: 16px;
+}
+.medicalForm,
+.medicalFields,
+.medicalListField {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.medicalFields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.medicalForm label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+.medicalForm select,
+.medicalForm textarea {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px;
+  font: inherit;
+  font-weight: 400;
+  color: #111827;
+  background: #fff;
+}
+.medicalForm textarea {
+  resize: vertical;
+}
+.medicalForm select:focus,
+.medicalForm textarea:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+.medicalActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.medicalSecondaryBtn {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #111827;
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.medicalSection button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.medicalSummary {
+  display: grid;
+  gap: 10px;
+}
+.medicalSummary > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) 2fr;
+  gap: 12px;
+  padding: 10px;
+  background: #f8fafc;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.medicalSummary span,
+.medicalHint {
+  color: #64748b;
+}
+.medicalSummary strong {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #111827;
+  font-weight: 600;
+}
+.medicalSuccess {
+  color: #15803d;
+  font-size: 14px;
+  margin: 0;
+}
+.medicalHint {
+  font-size: 14px;
+  margin: 0;
+}
+@media (max-width: 650px) {
+  .medicalSection .appointmentsHeader {
+    flex-wrap: wrap;
+  }
+  .medicalSummary > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

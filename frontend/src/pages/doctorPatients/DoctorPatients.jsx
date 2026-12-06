@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Search, CalendarDays, AlertCircle, Clock3 } from "lucide-react";
 
 import { useAuth } from "../../context/AuthContext";
@@ -7,6 +7,277 @@ import Sidebar from "../../components/sidebar/Sidebar";
 import styles from "./doctorPatients.module.css";
 
 const PATIENTS_PER_PAGE = 6;
+
+const MEDICAL_LIST_FIELDS = [
+  ["allergies", "Allergies"],
+  ["conditions", "Medical Conditions"],
+  ["medications", "Current Medications"],
+];
+const BLOOD_TYPES = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
+const listToDraft = (list) => ({
+  mode: !Array.isArray(list) ? "unknown" : list.length ? "recorded" : "none",
+  text: Array.isArray(list) ? list.join("\n") : "",
+});
+const makeDraft = (record) => ({
+  bloodType: record?.blood_type || "",
+  notes: record?.notes || "",
+  ...Object.fromEntries(
+    MEDICAL_LIST_FIELDS.map(([key]) => [key, listToDraft(record?.[key])]),
+  ),
+});
+const listLabel = (list) =>
+  !Array.isArray(list)
+    ? "Not recorded"
+    : list.length
+      ? list.join(", ")
+      : "None reported";
+
+function MedicalRecordEditor({ patientId, onSaved }) {
+  const [record, setRecord] = useState(null);
+  const [draft, setDraft] = useState(() => makeDraft(null));
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [message, setMessage] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const [retry, setRetry] = useState(0);
+  const endpoint = `/medical-records/patient/${encodeURIComponent(patientId)}`;
+
+  useEffect(() => {
+    let ignore = false;
+    setLoading(true);
+    setLoadError("");
+    api
+      .get(endpoint)
+      .then((res) => {
+        if (ignore) return;
+        if (!res.data || !("medicalRecord" in res.data))
+          throw new Error("Invalid response");
+        const next = res.data.medicalRecord;
+        setRecord(next);
+        setDraft(makeDraft(next));
+      })
+      .catch((err) => {
+        if (!ignore)
+          setLoadError(
+            err.response?.data?.message || "Failed to load medical record",
+          );
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [endpoint, retry]);
+
+  const saveRecord = async (event) => {
+    event.preventDefault();
+    if (saving || loading || loadError) return;
+    setSaveError("");
+    setMessage("");
+    const body = {
+      bloodType: draft.bloodType || null,
+      notes: draft.notes.trim() || null,
+    };
+    for (const [key, label] of MEDICAL_LIST_FIELDS) {
+      const field = draft[key];
+      body[key] =
+        field.mode === "unknown"
+          ? null
+          : field.mode === "none"
+            ? []
+            : [
+                ...new Set(
+                  field.text
+                    .split(/\r?\n/)
+                    .map((item) => item.trim())
+                    .filter(Boolean),
+                ),
+              ];
+      if (field.mode === "recorded" && !body[key].length) {
+        setSaveError(
+          `Enter at least one item for ${label}, or choose another status.`,
+        );
+        return;
+      }
+    }
+    setSaving(true);
+    try {
+      const res = await api.post(endpoint, body);
+      if (!res.data?.medicalRecord) throw new Error("Missing saved record");
+      const next = res.data.medicalRecord;
+      setRecord(next);
+      setDraft(makeDraft(next));
+      setEditing(false);
+      setMessage("Medical record saved successfully");
+      onSaved(patientId, next);
+    } catch (err) {
+      setSaveError(
+        err.response?.data?.message || "Failed to save medical record",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section className={styles.medicalSection}>
+      <div className={styles.appointmentsHeader}>
+        <h3>Medical Record</h3>
+        {!loading && !loadError && !editing && (
+          <button
+            type="button"
+            className={styles.detailsBtn}
+            onClick={() => {
+              setDraft(makeDraft(record));
+              setMessage("");
+              setSaveError("");
+              setEditing(true);
+            }}
+          >
+            Edit Medical Record
+          </button>
+        )}
+      </div>
+      {loading ? (
+        <div className={styles.modalEmpty}>Loading medical record...</div>
+      ) : loadError ? (
+        <div className={styles.modalError} role="alert">
+          {loadError}{" "}
+          <button
+            type="button"
+            className={styles.medicalSecondaryBtn}
+            onClick={() => setRetry((n) => n + 1)}
+          >
+            Retry
+          </button>
+        </div>
+      ) : editing ? (
+        <form className={styles.medicalForm} onSubmit={saveRecord}>
+          <fieldset disabled={saving} className={styles.medicalFields}>
+            <label>
+              Blood Type
+              <select
+                value={draft.bloodType}
+                onChange={(e) =>
+                  setDraft((prev) => ({ ...prev, bloodType: e.target.value }))
+                }
+              >
+                <option value="">Not recorded</option>
+                {BLOOD_TYPES.map((type) => (
+                  <option key={type}>{type}</option>
+                ))}
+              </select>
+            </label>
+            {MEDICAL_LIST_FIELDS.map(([key, label]) => (
+              <div className={styles.medicalListField} key={key}>
+                <label>
+                  {label}
+                  <select
+                    value={draft[key].mode}
+                    onChange={(e) =>
+                      setDraft((prev) => ({
+                        ...prev,
+                        [key]: { ...prev[key], mode: e.target.value },
+                      }))
+                    }
+                  >
+                    <option value="unknown">Not recorded</option>
+                    <option value="none">None reported</option>
+                    <option value="recorded">Recorded items</option>
+                  </select>
+                </label>
+                {draft[key].mode === "recorded" && (
+                  <label>
+                    One item per line
+                    <textarea
+                      rows={3}
+                      required
+                      value={draft[key].text}
+                      onChange={(e) =>
+                        setDraft((prev) => ({
+                          ...prev,
+                          [key]: { ...prev[key], text: e.target.value },
+                        }))
+                      }
+                    />
+                  </label>
+                )}
+              </div>
+            ))}
+            <label>
+              Doctor's Notes
+              <textarea
+                rows={4}
+                maxLength={10000}
+                value={draft.notes}
+                onChange={(e) =>
+                  setDraft((prev) => ({ ...prev, notes: e.target.value }))
+                }
+              />
+            </label>
+          </fieldset>
+          {saveError && (
+            <div className={styles.modalError} role="alert">
+              {saveError}
+            </div>
+          )}
+          <div className={styles.medicalActions}>
+            <button
+              type="button"
+              className={styles.medicalSecondaryBtn}
+              disabled={saving}
+              onClick={() => {
+                setDraft(makeDraft(record));
+                setEditing(false);
+                setSaveError("");
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className={styles.detailsBtn}
+              disabled={saving}
+            >
+              {saving ? "Saving..." : "Save Medical Record"}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div className={styles.medicalSummary}>
+          {!record && (
+            <p className={styles.medicalHint}>
+              No medical record has been created yet.
+            </p>
+          )}
+          <div>
+            <span>Blood Type</span>
+            <strong>{record?.blood_type || "Not recorded"}</strong>
+          </div>
+          {MEDICAL_LIST_FIELDS.map(([key, label]) => (
+            <div key={key}>
+              <span>{label}</span>
+              <strong>{listLabel(record?.[key])}</strong>
+            </div>
+          ))}
+          <div>
+            <span>Doctor's Notes</span>
+            <strong>{record?.notes || "No notes recorded"}</strong>
+          </div>
+          {message && (
+            <p className={styles.medicalSuccess} role="status">
+              {message}
+            </p>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
 
 function DoctorPatients() {
   const { user } = useAuth();
@@ -19,6 +290,7 @@ function DoctorPatients() {
   const [patientAppointments, setPatientAppointments] = useState([]);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState("");
+  const detailsRequest = useRef(0);
 
   const [error, setError] = useState("");
 
@@ -63,6 +335,7 @@ function DoctorPatients() {
   };
 
   const openPatientDetails = async (patient) => {
+    const requestId = ++detailsRequest.current;
     setSelectedPatient(patient);
     setPatientAppointments([]);
     setDetailsError("");
@@ -76,8 +349,10 @@ function DoctorPatients() {
         },
       });
 
+      if (requestId !== detailsRequest.current) return;
       setPatientAppointments(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
+      if (requestId !== detailsRequest.current) return;
       console.log(
         "Failed to load patient appointments",
         err.response?.data || err,
@@ -90,15 +365,32 @@ function DoctorPatients() {
 
       setPatientAppointments([]);
     } finally {
-      setDetailsLoading(false);
+      if (requestId === detailsRequest.current) setDetailsLoading(false);
     }
   };
 
   const closePatientDetails = () => {
+    detailsRequest.current += 1;
     setSelectedPatient(null);
     setPatientAppointments([]);
     setDetailsError("");
     setDetailsLoading(false);
+  };
+
+  const handleMedicalRecordSaved = (patientId, record) => {
+    const hasAllergies = Array.isArray(record.allergies)
+      ? Number(record.allergies.length > 0)
+      : null;
+    setPatients((prev) =>
+      prev.map((patient) =>
+        patient.id === patientId
+          ? { ...patient, has_allergies: hasAllergies }
+          : patient,
+      ),
+    );
+    setSelectedPatient((prev) =>
+      prev?.id === patientId ? { ...prev, has_allergies: hasAllergies } : prev,
+    );
   };
 
   const filteredPatients = patients.filter((patient) => {
@@ -306,10 +598,20 @@ function DoctorPatients() {
                   <span>Allergies</span>
 
                   <strong>
-                    {Number(selectedPatient.has_allergies) === 1 ? "Yes" : "No"}
+                    {selectedPatient.has_allergies == null
+                      ? "Not recorded"
+                      : Number(selectedPatient.has_allergies) === 1
+                        ? "Yes"
+                        : "No"}
                   </strong>
                 </div>
               </div>
+
+              <MedicalRecordEditor
+                key={`${user?.id}-${selectedPatient.id}`}
+                patientId={selectedPatient.id}
+                onSaved={handleMedicalRecordSaved}
+              />
 
               <div className={styles.appointmentsSection}>
                 <div className={styles.appointmentsHeader}>

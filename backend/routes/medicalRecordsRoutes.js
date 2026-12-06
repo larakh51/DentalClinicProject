@@ -18,7 +18,7 @@ router.get(
 router.post(
   "/patient/:patientId",
   protect,
-  allowRoles("doctor", "manager"),
+  allowRoles("doctor"),
   createOrUpdateMedicalRecord,
 );
 

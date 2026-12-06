@@ -25,7 +25,12 @@ router.get(
   getPatientByIdNumber,
 );
 
-router.get("/patients", getPatientsForDoctor);
+router.get(
+  "/patients",
+  protect,
+  allowRoles("doctor", "manager"),
+  getPatientsForDoctor,
+);
 router.post("/employees", protect, allowRoles("manager"), createEmployee);
 
 router.put("/:id/password", protect, changePassword);
