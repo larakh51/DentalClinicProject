@@ -5,12 +5,16 @@ const { protect } = require("../middleWares/authMiddleware");
 const {
   getAppointments,
   getDoctorAppointmentCounts,
+  getDoctorApprovedTimeOff,
   createAppointment,
   updateAppointment,
   updateAppointmentStatus,
 } = require("../controllers/appointmentsController");
 
 router.get("/doctor-counts", getDoctorAppointmentCounts);
+
+// Only approved date ranges are exposed; no leave reasons or request details.
+router.get("/doctor-time-off/:doctorId", protect, getDoctorApprovedTimeOff);
 
 router.get("/", getAppointments);
 router.post("/", createAppointment);

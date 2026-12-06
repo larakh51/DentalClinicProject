@@ -7,6 +7,8 @@ const {
   changeAppointmentStatus,
 } = require("../services/appointmentStatusService");
 
+const { getDoctorWeeklySchedule } = require("./availabilityController");
+
 let hebcalModulePromise;
 
 const getHebcalModule = () => {
@@ -313,6 +315,92 @@ const getAppointments = async (req, res) => {
   }
 };
 
+// Approved time off: return only the dates needed by the booking calendar.
+const getDoctorApprovedTimeOff = async (req, res) => {
+  try {
+    const { doctorId } = req.params;
+
+    const [ranges] = await pool.query(
+      `SELECT DATE_FORMAT(start_date, '%Y-%m-%d') AS start_date,
+              DATE_FORMAT(end_date, '%Y-%m-%d') AS end_date
+       FROM doctor_time_off
+       WHERE doctor_id = ? AND status = 'approved'
+       ORDER BY start_date ASC`,
+      [doctorId],
+    );
+
+    res.json(ranges);
+  } catch (error) {
+    console.error("GET APPROVED TIME OFF ERROR:", error);
+    res.status(500).json({ message: "Failed to load doctor availability" });
+  }
+};
+
+const isDoctorOnApprovedTimeOff = async (doctorId, date) => {
+  const [requests] = await pool.query(
+    `SELECT id
+     FROM doctor_time_off
+     WHERE doctor_id = ?
+       AND status = 'approved'
+       AND ? BETWEEN start_date AND end_date
+     LIMIT 1`,
+    [doctorId, date],
+  );
+
+  return requests.length > 0;
+};
+
+// Weekly schedule is an additional restriction; clinic rules still apply.
+const WEEK_DAY_NAMES = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
+const weeklyTimeToSeconds = (time) => {
+  const match = /^(\d{1,2}):([0-5]\d)(?::([0-5]\d))?$/.exec(String(time || ""));
+  if (!match || Number(match[1]) > 23) return NaN;
+  return (
+    Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3] || 0)
+  );
+};
+
+const getWeeklyAvailabilityError = async (
+  doctorId,
+  date,
+  startTime,
+  endTime,
+) => {
+  const schedule = await getDoctorWeeklySchedule(doctorId);
+  const dayName = WEEK_DAY_NAMES[new Date(`${date}T12:00:00`).getDay()];
+  const day = schedule.find((row) => row.day_name === dayName);
+
+  if (!day || Number(day.is_active) !== 1) {
+    return "The selected doctor does not work on this day";
+  }
+
+  const opening = weeklyTimeToSeconds(day.opening_time);
+  const closing = weeklyTimeToSeconds(day.closing_time);
+  const start = weeklyTimeToSeconds(startTime);
+  const end = weeklyTimeToSeconds(endTime);
+
+  if (
+    ![opening, closing, start, end].every(Number.isFinite) ||
+    closing <= opening ||
+    end <= start ||
+    start < opening ||
+    end > closing
+  ) {
+    return `The appointment must be within the doctor's working hours (${String(day.opening_time || "").slice(0, 5)} - ${String(day.closing_time || "").slice(0, 5)})`;
+  }
+
+  return null;
+};
+
 const createAppointment = async (req, res) => {
   try {
     const {
@@ -446,6 +534,27 @@ const createAppointment = async (req, res) => {
     if (conflicts.length > 0) {
       return res.status(409).json({
         message: "This doctor is not available during the selected time",
+      });
+    }
+
+    // Recheck approved leave on the server, even if the calendar is stale.
+    if (await isDoctorOnApprovedTimeOff(doctorId, date)) {
+      return res.status(409).json({
+        code: "DOCTOR_ON_TIME_OFF",
+        message: "The selected doctor is on approved time off on this date",
+      });
+    }
+
+    const weeklyError = await getWeeklyAvailabilityError(
+      doctorId,
+      date,
+      time,
+      endTime,
+    );
+    if (weeklyError) {
+      return res.status(409).json({
+        code: "DOCTOR_WEEKLY_UNAVAILABLE",
+        message: weeklyError,
       });
     }
 
@@ -684,6 +793,50 @@ const updateAppointment = async (req, res) => {
       }
     }
 
+    const isDurationChanging =
+      durationMinutes !== Number(appointment.duration_minutes || 30);
+
+    // Block rescheduling/reactivation into approved leave, but keep existing
+    // appointments editable and do not prevent cancellation or completion.
+    const isActiveStatus = ["scheduled", "confirmed"].includes(finalStatus);
+    const isRescheduling =
+      finalDate !== formatSqlDate(appointment.date) ||
+      finalTime !== normalizeTime(appointment.time);
+    const isReactivating = !["scheduled", "confirmed"].includes(
+      appointment.status,
+    );
+
+    if (
+      isActiveStatus &&
+      (isRescheduling || isReactivating || isDurationChanging) &&
+      (await isDoctorOnApprovedTimeOff(appointment.doctor_id, finalDate))
+    ) {
+      return res.status(409).json({
+        code: "DOCTOR_ON_TIME_OFF",
+        message: "The selected doctor is on approved time off on this date",
+      });
+    }
+
+    // Preserve existing appointments, but validate moves, reactivations and
+    // changes in duration that would occupy a different time range.
+    if (
+      isActiveStatus &&
+      (isRescheduling || isReactivating || isDurationChanging)
+    ) {
+      const weeklyError = await getWeeklyAvailabilityError(
+        appointment.doctor_id,
+        finalDate,
+        finalTime,
+        endTime,
+      );
+      if (weeklyError) {
+        return res.status(409).json({
+          code: "DOCTOR_WEEKLY_UNAVAILABLE",
+          message: weeklyError,
+        });
+      }
+    }
+
     await pool.query(
       `UPDATE appointments
        SET date = ?,
@@ -779,6 +932,7 @@ const updateAppointmentStatus = async (req, res) => {
 module.exports = {
   getAppointments,
   getDoctorAppointmentCounts,
+  getDoctorApprovedTimeOff,
   createAppointment,
   updateAppointment,
   updateAppointmentStatus,
