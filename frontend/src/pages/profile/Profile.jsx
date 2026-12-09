@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { UserRound, Mail, Phone, Lock, Shield, Trash2 } from "lucide-react";
+import { UserRound, Mail, Phone, Lock, Trash2 } from "lucide-react";
 
 import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
@@ -10,10 +10,8 @@ import styles from "./profile.module.css";
 function Profile() {
   const { user, checkAuth, logout } = useAuth();
   const navigate = useNavigate();
-  const avatarInputRef = useRef(null);
 
   const [isEditing, setIsEditing] = useState(false);
-  const [avatarPreview, setAvatarPreview] = useState(user?.avatar || "");
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
@@ -45,10 +43,6 @@ function Profile() {
       email: user?.email || "",
       phone: user?.phone || "",
     });
-
-    if (user?.avatar) {
-      setAvatarPreview(user.avatar);
-    }
 
     if (user?.id) {
       const savedTwoFactor = localStorage.getItem(`twoFactor-${user.id}`);
@@ -121,52 +115,6 @@ function Profile() {
     setIsEditing(false);
     setError("");
     setSuccess("");
-  };
-
-  const handleAvatarClick = () => {
-    avatarInputRef.current?.click();
-  };
-
-  const handleAvatarChange = async (e) => {
-    const file = e.target.files?.[0];
-
-    if (!file) return;
-
-    setError("");
-    setSuccess("");
-
-    if (!file.type.startsWith("image/")) {
-      setError("Please select an image file");
-      return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onloadend = async () => {
-      try {
-        const avatar = reader.result;
-
-        setAvatarPreview(avatar);
-
-        await api.put(`/users/${user.id}`, {
-          avatar,
-        });
-
-        await checkAuth();
-
-        setAvatarPreview(avatar);
-
-        setSuccess("Avatar updated successfully");
-      } catch (err) {
-        setError(
-          err.response?.data?.message ||
-            err.response?.data?.error ||
-            "Failed to update avatar",
-        );
-      }
-    };
-
-    reader.readAsDataURL(file);
   };
 
   const openPasswordModal = () => {
@@ -269,17 +217,7 @@ function Profile() {
 
       <main className={styles.main}>
         <header className={styles.topBar}>
-          <div className={styles.userCircle}>
-            {avatarPreview ? (
-              <img
-                src={avatarPreview}
-                alt="Avatar"
-                className={styles.avatarImage}
-              />
-            ) : (
-              initials
-            )}
-          </div>
+          <div className={styles.userCircle}>{initials}</div>
         </header>
 
         <section className={styles.content}>
@@ -289,17 +227,7 @@ function Profile() {
           </div>
 
           <section className={styles.profileCard}>
-            <div className={styles.bigAvatar}>
-              {avatarPreview ? (
-                <img
-                  src={avatarPreview}
-                  alt="Avatar"
-                  className={styles.avatarImage}
-                />
-              ) : (
-                initials
-              )}
-            </div>
+            <div className={styles.bigAvatar}>{initials}</div>
 
             <div>
               <h2>
@@ -307,22 +235,6 @@ function Profile() {
               </h2>
 
               <p>{user?.email}</p>
-
-              <input
-                ref={avatarInputRef}
-                type="file"
-                accept="image/*"
-                className={styles.hiddenFileInput}
-                onChange={handleAvatarChange}
-              />
-
-              <button
-                type="button"
-                className={styles.avatarBtn}
-                onClick={handleAvatarClick}
-              >
-                Change Avatar
-              </button>
             </div>
           </section>
 
