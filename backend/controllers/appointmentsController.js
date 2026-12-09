@@ -1,9 +1,12 @@
 const pool = require("../database/db");
 const {
+  sendAppointmentRequestEmail,
   sendAppointmentConfirmationEmail,
+  sendAppointmentCancellationEmail,
 } = require("../services/emailService");
 const {
   AppointmentStatusError,
+  authorizeStatusChange,
   changeAppointmentStatus,
 } = require("../services/appointmentStatusService");
 
@@ -120,7 +123,8 @@ const getClinicClosingTimeForDate = async (date) => {
   return "19:00:00";
 };
 
-const sendAppointmentConfirmationNotification = async ({
+const sendAppointmentNotification = async ({
+  status,
   patientId,
   patientName,
   doctorName,
@@ -174,7 +178,14 @@ const sendAppointmentConfirmationNotification = async ({
 
   const displayTime = normalizeTime(time).slice(0, 5);
 
-  await sendAppointmentConfirmationEmail({
+  const sendNotification = {
+    scheduled: sendAppointmentRequestEmail,
+    confirmed: sendAppointmentConfirmationEmail,
+    cancelled: sendAppointmentCancellationEmail,
+  }[status];
+  if (!sendNotification) return;
+
+  await sendNotification({
     to: patient.email,
     clinicName,
     patientName: finalPatientName,
@@ -183,6 +194,26 @@ const sendAppointmentConfirmationNotification = async ({
     date: displayDate,
     time: displayTime,
   });
+};
+
+// Notifications are attempted only after the database operation succeeds.
+// An SMTP/settings failure must not turn a saved appointment into an API error.
+const notifyAppointmentSafely = async (status, details) => {
+  try {
+    await sendAppointmentNotification({ status, ...details });
+  } catch (error) {
+    console.error("APPOINTMENT EMAIL ERROR:", status, error.message);
+  }
+};
+
+const notifyStatusTransition = async (previousStatus, status, details) => {
+  if (
+    (previousStatus === "scheduled" && status === "confirmed") ||
+    (["scheduled", "confirmed"].includes(previousStatus) &&
+      status === "cancelled")
+  ) {
+    await notifyAppointmentSafely(status, details);
+  }
 };
 
 const getDoctorAppointmentCounts = async (req, res) => {
@@ -421,6 +452,20 @@ const createAppointment = async (req, res) => {
       });
     }
 
+    const actor = req.user;
+    if (
+      !actor ||
+      !(
+        actor.role === "manager" ||
+        (actor.role === "patient" && actor.id === patientId) ||
+        (actor.role === "doctor" && actor.id === doctorId)
+      )
+    ) {
+      return res
+        .status(403)
+        .json({ message: "You cannot book this appointment" });
+    }
+
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -602,18 +647,14 @@ const createAppointment = async (req, res) => {
       ],
     );
 
-    try {
-      await sendAppointmentConfirmationNotification({
-        patientId,
-        patientName,
-        doctorName,
-        date,
-        time,
-        treatmentType: finalTreatmentType,
-      });
-    } catch (emailError) {
-      console.error("APPOINTMENT CONFIRMATION EMAIL ERROR:", emailError);
-    }
+    await notifyAppointmentSafely("scheduled", {
+      patientId,
+      patientName,
+      doctorName,
+      date,
+      time,
+      treatmentType: finalTreatmentType,
+    });
 
     res.status(201).json({
       message: "Appointment created successfully",
@@ -655,6 +696,14 @@ const updateAppointment = async (req, res) => {
     }
 
     const appointment = appointments[0];
+
+    // PUT edits appointment details, so only staff may use it.
+    if (!req.user || !["doctor", "manager"].includes(req.user.role)) {
+      return res
+        .status(403)
+        .json({ message: "You cannot edit this appointment" });
+    }
+    authorizeStatusChange(req.user, appointment, status || appointment.status);
 
     const finalDate = date
       ? formatSqlDate(date)
@@ -837,7 +886,7 @@ const updateAppointment = async (req, res) => {
       }
     }
 
-    await pool.query(
+    const [updateResult] = await pool.query(
       `UPDATE appointments
        SET date = ?,
            time = ?,
@@ -847,7 +896,7 @@ const updateAppointment = async (req, res) => {
            treatment_type = ?,
            status = ?,
            notes = ?
-       WHERE id = ?`,
+       WHERE id = ? AND status = ?`,
       [
         finalDate,
         finalTime,
@@ -858,13 +907,45 @@ const updateAppointment = async (req, res) => {
         finalStatus,
         notes !== undefined ? notes || null : appointment.notes,
         id,
+        appointment.status,
       ],
     );
+
+    if (updateResult.affectedRows === 0 && finalStatus !== appointment.status) {
+      return res.status(409).json({
+        message: "Appointment status changed. Please refresh and try again.",
+      });
+    }
+    // Some SQL drivers report zero affected rows for an unchanged edit.
+    // Never send a notification for a failed conditional update.
+    if (updateResult.affectedRows > 0) {
+      await notifyStatusTransition(appointment.status, finalStatus, {
+        patientId: appointment.patient_id,
+        patientName: appointment.patient_name,
+        doctorName: appointment.doctor_name,
+        date: finalDate,
+        time: finalTime,
+        treatmentType: finalTreatmentType,
+      });
+    } else {
+      const [currentRows] = await pool.query(
+        "SELECT status FROM appointments WHERE id = ?",
+        [id],
+      );
+      if (currentRows[0]?.status !== finalStatus) {
+        return res.status(409).json({
+          message: "Appointment status changed. Please refresh and try again.",
+        });
+      }
+    }
 
     res.json({
       message: "Appointment updated successfully",
     });
   } catch (error) {
+    if (error instanceof AppointmentStatusError) {
+      return res.status(error.statusCode).json({ message: error.message });
+    }
     console.error("UPDATE APPOINTMENT ERROR:", error);
 
     res.status(500).json({
@@ -903,16 +984,21 @@ const updateAppointmentStatus = async (req, res) => {
       }
     }
 
-    const appointment = await changeAppointmentStatus({
+    const result = await changeAppointmentStatus({
       database: pool,
       appointmentId: id,
       nextStatus: status,
       actor: req.user,
     });
 
+    if (result.transition) {
+      const { previousStatus, details } = result.transition;
+      await notifyStatusTransition(previousStatus, result.status, details);
+    }
+
     return res.json({
       message: "Appointment status updated successfully",
-      appointment,
+      appointment: { id: result.id, status: result.status },
     });
   } catch (error) {
     if (error instanceof AppointmentStatusError) {

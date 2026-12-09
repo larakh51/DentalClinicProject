@@ -56,7 +56,9 @@ const loadAppointment = async (database, appointmentId, lock = false) => {
        treatment_type_id,
        treatment_type,
        patient_name,
+       doctor_name,
        date,
+       time,
        booked_price,
        booked_vat_percentage
      FROM appointments
@@ -82,16 +84,39 @@ const updateSimpleStatus = async ({
 
   authorizeStatusChange(actor, appointment, nextStatus);
 
-  await database.query(
+  if (appointment.status === nextStatus) {
+    return { id: appointmentId, status: nextStatus };
+  }
+
+  // Only the request that actually changes this status can notify the patient.
+  const [result] = await database.query(
     `UPDATE appointments
      SET status = ?
-     WHERE id = ?`,
-    [nextStatus, appointmentId],
+     WHERE id = ? AND status = ?`,
+    [nextStatus, appointmentId, appointment.status],
   );
+
+  if (result.affectedRows === 0) {
+    throw new AppointmentStatusError(
+      409,
+      "Appointment status changed. Please refresh and try again.",
+    );
+  }
 
   return {
     id: appointmentId,
     status: nextStatus,
+    transition: {
+      previousStatus: appointment.status,
+      details: {
+        patientId: appointment.patient_id,
+        patientName: appointment.patient_name,
+        doctorName: appointment.doctor_name,
+        treatmentType: appointment.treatment_type,
+        date: appointment.date,
+        time: appointment.time,
+      },
+    },
   };
 };
 

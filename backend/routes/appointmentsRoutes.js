@@ -17,8 +17,8 @@ router.get("/doctor-counts", getDoctorAppointmentCounts);
 router.get("/doctor-time-off/:doctorId", protect, getDoctorApprovedTimeOff);
 
 router.get("/", getAppointments);
-router.post("/", createAppointment);
-router.put("/:id", updateAppointment);
+router.post("/", protect, createAppointment);
+router.put("/:id", protect, updateAppointment);
 
 router.patch("/:id/status", protect, updateAppointmentStatus);
 
