@@ -796,7 +796,7 @@ function BookAppointment() {
         notes: form.notes,
       });
 
-      setSuccess("Appointment booked successfully");
+      setSuccess("Appointment request received. Awaiting confirmation.");
 
       setForm({
         patientIdNumber: "",
@@ -1102,7 +1102,7 @@ function BookAppointment() {
                   }
                 >
                   <CalendarDays size={17} />
-                  Confirm Booking
+                  Request Appointment
                 </button>
 
                 <button
@@ -1127,7 +1127,12 @@ function BookAppointment() {
 
                 <li>Cancel at least 24 hours in advance to avoid fees</li>
 
-                <li>You will receive a confirmation SMS and email</li>
+                <li>Your request is scheduled and awaiting confirmation.</li>
+                <li>
+                  If email notifications are enabled, you will receive an email
+                  when your request is received and another when it is
+                  confirmed.
+                </li>
               </ul>
             </section>
           )}
