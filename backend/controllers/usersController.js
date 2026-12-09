@@ -5,7 +5,7 @@ const generateId = require("../utils/generateId");
 const getUsers = async (req, res) => {
   try {
     const [users] = await pool.query(
-      `SELECT id, email, role, first_name, last_name, phone, birth_date, id_number, avatar, status
+      `SELECT id, email, role, first_name, last_name, phone, birth_date, id_number, avatar, status, created_at
        FROM users
        ORDER BY first_name`,
     );
