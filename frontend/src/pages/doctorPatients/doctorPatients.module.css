@@ -797,3 +797,8 @@
     gap: 4px;
   }
 }
+
+/* Keep history pagination within the details modal. */
+.appointmentsSection .pagination {
+  flex-wrap: wrap;
+}

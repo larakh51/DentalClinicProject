@@ -6,11 +6,14 @@ import api from "../../services/api";
 import Sidebar from "../../components/sidebar/Sidebar";
 import styles from "./doctorAvailability.module.css";
 
+const TIME_OFF_PER_PAGE = 5;
+
 function DoctorAvailability() {
   const { user } = useAuth();
 
   const [schedule, setSchedule] = useState([]);
   const [timeOffRequests, setTimeOffRequests] = useState([]);
+  const [timeOffPage, setTimeOffPage] = useState(1);
 
   const [editing, setEditing] = useState(false);
   const [showTimeOffForm, setShowTimeOffForm] = useState(false);
@@ -26,18 +29,15 @@ function DoctorAvailability() {
 
   const loadData = async () => {
     setError("");
-
     try {
       const [scheduleRes, timeOffRes] = await Promise.all([
         api.get("/availability/me"),
         api.get("/availability/time-off"),
       ]);
-
       setSchedule(scheduleRes.data || []);
       setTimeOffRequests(timeOffRes.data || []);
     } catch (err) {
       console.log("Failed to load availability", err.response?.data || err);
-
       setError(
         err.response?.data?.error ||
           err.response?.data?.message ||
@@ -54,10 +54,7 @@ function DoctorAvailability() {
     setSchedule((prev) =>
       prev.map((day) =>
         day.id === id
-          ? {
-              ...day,
-              [field]: field === "is_active" ? Number(value) : value,
-            }
+          ? { ...day, [field]: field === "is_active" ? Number(value) : value }
           : day,
       ),
     );
@@ -66,12 +63,8 @@ function DoctorAvailability() {
   const saveSchedule = async () => {
     setError("");
     setSuccess("");
-
     try {
-      await api.put("/availability/me", {
-        schedule,
-      });
-
+      await api.put("/availability/me", { schedule });
       setSuccess("Schedule updated successfully");
       setEditing(false);
       loadData();
@@ -85,30 +78,19 @@ function DoctorAvailability() {
   };
 
   const handleTimeOffChange = (e) => {
-    setTimeOffForm({
-      ...timeOffForm,
-      [e.target.name]: e.target.value,
-    });
+    setTimeOffForm({ ...timeOffForm, [e.target.name]: e.target.value });
   };
 
   const submitTimeOff = async (e) => {
     e.preventDefault();
-
     setError("");
     setSuccess("");
-
     try {
       await api.post("/availability/time-off", timeOffForm);
-
       setSuccess("Time off request submitted successfully");
-
-      setTimeOffForm({
-        startDate: "",
-        endDate: "",
-        reason: "",
-      });
-
+      setTimeOffForm({ startDate: "", endDate: "", reason: "" });
       setShowTimeOffForm(false);
+      setTimeOffPage(1);
       loadData();
     } catch (err) {
       setError(
@@ -129,10 +111,24 @@ function DoctorAvailability() {
     return new Date(date).toLocaleDateString("en-GB");
   };
 
+  const timeOffTotalPages = Math.max(
+    1,
+    Math.ceil(timeOffRequests.length / TIME_OFF_PER_PAGE),
+  );
+  const activeTimeOffPage = Math.min(timeOffPage, timeOffTotalPages);
+  const timeOffStart = (activeTimeOffPage - 1) * TIME_OFF_PER_PAGE;
+  const paginatedTimeOff = timeOffRequests.slice(
+    timeOffStart,
+    timeOffStart + TIME_OFF_PER_PAGE,
+  );
+
+  useEffect(() => {
+    setTimeOffPage((prev) => Math.min(prev, timeOffTotalPages));
+  }, [timeOffTotalPages]);
+
   return (
     <div className={styles.page}>
       <Sidebar />
-
       <main className={styles.main}>
         <header className={styles.topBar}>
           <div className={styles.userCircle}>
@@ -140,23 +136,19 @@ function DoctorAvailability() {
             {user?.lastName?.[0]}
           </div>
         </header>
-
         <section className={styles.content}>
           <div className={styles.pageHeader}>
             <h1>My Availability</h1>
             <p>Manage your working hours and availability</p>
           </div>
-
           {error && <div className={styles.errorBox}>{error}</div>}
           {success && <div className={styles.successBox}>{success}</div>}
-
           <section className={styles.card}>
             <div className={styles.cardHeader}>
               <div>
                 <h2>Weekly Schedule</h2>
                 <p>Your regular working hours</p>
               </div>
-
               {!editing ? (
                 <button
                   className={styles.primaryBtn}
@@ -170,15 +162,12 @@ function DoctorAvailability() {
                 </button>
               )}
             </div>
-
             <div className={styles.scheduleList}>
               {schedule.map((day) => (
                 <div className={styles.scheduleItem} key={day.id}>
                   <h3>{day.day_name}</h3>
-
                   <div className={styles.timeBox}>
                     <Clock3 size={17} />
-
                     {editing ? (
                       <div className={styles.timeInputs}>
                         <input
@@ -192,9 +181,7 @@ function DoctorAvailability() {
                             )
                           }
                         />
-
                         <span>-</span>
-
                         <input
                           type="time"
                           value={formatTime(day.closing_time)}
@@ -214,7 +201,6 @@ function DoctorAvailability() {
                       </span>
                     )}
                   </div>
-
                   {editing ? (
                     <select
                       value={day.is_active}
@@ -232,11 +218,7 @@ function DoctorAvailability() {
                     </select>
                   ) : (
                     <span
-                      className={`${styles.status} ${
-                        Number(day.is_active) === 1
-                          ? styles.active
-                          : styles.inactive
-                      }`}
+                      className={`${styles.status} ${Number(day.is_active) === 1 ? styles.active : styles.inactive}`}
                     >
                       {Number(day.is_active) === 1 ? "Active" : "Inactive"}
                     </span>
@@ -245,7 +227,6 @@ function DoctorAvailability() {
               ))}
             </div>
           </section>
-
           <section className={styles.card}>
             <div className={styles.cardHeader}>
               <div>
@@ -253,7 +234,6 @@ function DoctorAvailability() {
                 <p>Manage vacation and unavailable dates</p>
               </div>
             </div>
-
             {!showTimeOffForm ? (
               <button
                 className={styles.fullBtn}
@@ -275,7 +255,6 @@ function DoctorAvailability() {
                       required
                     />
                   </div>
-
                   <div className={styles.field}>
                     <label>End Date</label>
                     <input
@@ -287,7 +266,6 @@ function DoctorAvailability() {
                     />
                   </div>
                 </div>
-
                 <div className={styles.field}>
                   <label>Reason</label>
                   <textarea
@@ -297,12 +275,10 @@ function DoctorAvailability() {
                     placeholder="Reason for time off..."
                   />
                 </div>
-
                 <div className={styles.actions}>
                   <button type="submit" className={styles.primaryBtn}>
                     Submit Request
                   </button>
-
                   <button
                     type="button"
                     className={styles.cancelBtn}
@@ -313,10 +289,9 @@ function DoctorAvailability() {
                 </div>
               </form>
             )}
-
             {timeOffRequests.length > 0 && (
               <div className={styles.requestsList}>
-                {timeOffRequests.map((request) => (
+                {paginatedTimeOff.map((request) => (
                   <div className={styles.requestItem} key={request.id}>
                     <div>
                       <h3>
@@ -325,13 +300,63 @@ function DoctorAvailability() {
                       </h3>
                       <p>{request.reason || "No reason provided"}</p>
                     </div>
-
                     <span className={`${styles.status} ${styles.pending}`}>
                       {request.status}
                     </span>
                   </div>
                 ))}
               </div>
+            )}
+            {timeOffTotalPages > 1 && (
+              <nav
+                className={styles.pagination}
+                aria-label="Time off request pages"
+              >
+                <button
+                  type="button"
+                  className={styles.paginationArrow}
+                  aria-label="Previous page"
+                  disabled={activeTimeOffPage === 1}
+                  onClick={() =>
+                    setTimeOffPage((prev) => Math.max(prev - 1, 1))
+                  }
+                >
+                  ‹
+                </button>
+                {Array.from({ length: timeOffTotalPages }, (_, index) => {
+                  const pageNumber = index + 1;
+                  return (
+                    <button
+                      type="button"
+                      key={pageNumber}
+                      className={
+                        activeTimeOffPage === pageNumber
+                          ? `${styles.pageButton} ${styles.activePage}`
+                          : styles.pageButton
+                      }
+                      aria-current={
+                        activeTimeOffPage === pageNumber ? "page" : undefined
+                      }
+                      onClick={() => setTimeOffPage(pageNumber)}
+                    >
+                      {pageNumber}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  className={styles.paginationArrow}
+                  aria-label="Next page"
+                  disabled={activeTimeOffPage === timeOffTotalPages}
+                  onClick={() =>
+                    setTimeOffPage((prev) =>
+                      Math.min(prev + 1, timeOffTotalPages),
+                    )
+                  }
+                >
+                  ›
+                </button>
+              </nav>
             )}
           </section>
         </section>

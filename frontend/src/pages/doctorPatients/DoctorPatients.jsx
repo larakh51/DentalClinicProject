@@ -7,6 +7,7 @@ import Sidebar from "../../components/sidebar/Sidebar";
 import styles from "./doctorPatients.module.css";
 
 const PATIENTS_PER_PAGE = 6;
+const HISTORY_PER_PAGE = 5;
 
 const MEDICAL_LIST_FIELDS = [
   ["allergies", "Allergies"],
@@ -288,6 +289,7 @@ function DoctorPatients() {
 
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [patientAppointments, setPatientAppointments] = useState([]);
+  const [historyPage, setHistoryPage] = useState(1);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState("");
   const detailsRequest = useRef(0);
@@ -337,6 +339,7 @@ function DoctorPatients() {
   const openPatientDetails = async (patient) => {
     const requestId = ++detailsRequest.current;
     setSelectedPatient(patient);
+    setHistoryPage(1);
     setPatientAppointments([]);
     setDetailsError("");
     setDetailsLoading(true);
@@ -372,6 +375,7 @@ function DoctorPatients() {
   const closePatientDetails = () => {
     detailsRequest.current += 1;
     setSelectedPatient(null);
+    setHistoryPage(1);
     setPatientAppointments([]);
     setDetailsError("");
     setDetailsLoading(false);
@@ -392,6 +396,21 @@ function DoctorPatients() {
       prev?.id === patientId ? { ...prev, has_allergies: hasAllergies } : prev,
     );
   };
+
+  const historyTotalPages = Math.max(
+    1,
+    Math.ceil(patientAppointments.length / HISTORY_PER_PAGE),
+  );
+  const activeHistoryPage = Math.min(historyPage, historyTotalPages);
+  const historyStart = (activeHistoryPage - 1) * HISTORY_PER_PAGE;
+  const paginatedHistory = patientAppointments.slice(
+    historyStart,
+    historyStart + HISTORY_PER_PAGE,
+  );
+
+  useEffect(() => {
+    setHistoryPage((prev) => Math.min(prev, historyTotalPages));
+  }, [historyTotalPages]);
 
   const filteredPatients = patients.filter((patient) => {
     const fullName = `${patient.first_name} ${patient.last_name}`.toLowerCase();
@@ -630,7 +649,7 @@ function DoctorPatients() {
                   <div className={styles.modalEmpty}>No appointments found</div>
                 ) : (
                   <div className={styles.appointmentsList}>
-                    {patientAppointments.map((appointment, index) => (
+                    {paginatedHistory.map((appointment, index) => (
                       <div
                         className={styles.appointmentItem}
                         key={appointment.id}
@@ -638,7 +657,7 @@ function DoctorPatients() {
                         <div className={styles.appointmentItemHeader}>
                           <div>
                             <span className={styles.appointmentNumber}>
-                              Appointment {index + 1}
+                              Appointment {historyStart + index + 1}
                             </span>
 
                             <h4>
@@ -713,6 +732,66 @@ function DoctorPatients() {
                       </div>
                     ))}
                   </div>
+                )}
+                {!detailsLoading && !detailsError && (
+                  <>
+                    {historyTotalPages > 1 && (
+                      <nav
+                        className={styles.pagination}
+                        aria-label="Patient appointment history pages"
+                      >
+                        <button
+                          type="button"
+                          className={styles.paginationArrow}
+                          aria-label="Previous page"
+                          disabled={activeHistoryPage === 1}
+                          onClick={() =>
+                            setHistoryPage((prev) => Math.max(prev - 1, 1))
+                          }
+                        >
+                          ‹
+                        </button>
+                        {Array.from(
+                          { length: historyTotalPages },
+                          (_, index) => {
+                            const pageNumber = index + 1;
+                            return (
+                              <button
+                                type="button"
+                                key={pageNumber}
+                                className={
+                                  activeHistoryPage === pageNumber
+                                    ? `${styles.pageButton} ${styles.activePage}`
+                                    : styles.pageButton
+                                }
+                                aria-current={
+                                  activeHistoryPage === pageNumber
+                                    ? "page"
+                                    : undefined
+                                }
+                                onClick={() => setHistoryPage(pageNumber)}
+                              >
+                                {pageNumber}
+                              </button>
+                            );
+                          },
+                        )}
+                        <button
+                          type="button"
+                          className={styles.paginationArrow}
+                          aria-label="Next page"
+                          disabled={activeHistoryPage === historyTotalPages}
+                          onClick={() =>
+                            setHistoryPage((prev) =>
+                              Math.min(prev + 1, historyTotalPages),
+                            )
+                          }
+                        >
+                          ›
+                        </button>
+                      </nav>
+                    )}
+                  </>
                 )}
               </div>
 
