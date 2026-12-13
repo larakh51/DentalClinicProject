@@ -22,7 +22,7 @@ function ManagerFinance() {
 
   const [invoices, setInvoices] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [requestedPage, setCurrentPage] = useState(1);
 
   const [stats, setStats] = useState({
     totalRevenue: 0,
@@ -154,6 +154,11 @@ function ManagerFinance() {
   });
 
   const totalPages = Math.ceil(filteredInvoices.length / INVOICES_PER_PAGE);
+  const currentPage = Math.min(requestedPage, Math.max(1, totalPages));
+
+  useEffect(() => {
+    setCurrentPage((previous) => Math.min(previous, Math.max(1, totalPages)));
+  }, [totalPages]);
 
   const firstInvoiceIndex = (currentPage - 1) * INVOICES_PER_PAGE;
   const lastInvoiceIndex = firstInvoiceIndex + INVOICES_PER_PAGE;

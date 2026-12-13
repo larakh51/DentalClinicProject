@@ -14,6 +14,71 @@ import api from "../../services/api";
 import Sidebar from "../../components/sidebar/Sidebar";
 import styles from "./managerSettings.module.css";
 
+function usePagination(items, itemsPerPage) {
+  const [requestedPage, setPage] = useState(1);
+  const totalPages = Math.ceil(items.length / itemsPerPage);
+  const page = Math.min(requestedPage, Math.max(1, totalPages));
+
+  useEffect(() => {
+    setPage((previous) => Math.min(previous, Math.max(1, totalPages)));
+  }, [totalPages]);
+
+  const start = (page - 1) * itemsPerPage;
+  return {
+    page,
+    totalPages,
+    setPage,
+    items: items.slice(start, start + itemsPerPage),
+  };
+}
+
+function Pagination({ pagination, label }) {
+  const { page, totalPages, setPage } = pagination;
+  if (totalPages <= 1) return null;
+
+  return (
+    <nav className={styles.pagination} aria-label={label}>
+      <button
+        type="button"
+        className={styles.paginationArrow}
+        aria-label="Previous page"
+        disabled={page === 1}
+        onClick={() => setPage(Math.max(1, page - 1))}
+      >
+        ‹
+      </button>
+      {Array.from({ length: totalPages }, (_, index) => {
+        const pageNumber = index + 1;
+        return (
+          <button
+            type="button"
+            key={pageNumber}
+            className={
+              page === pageNumber
+                ? `${styles.pageButton} ${styles.activePage}`
+                : styles.pageButton
+            }
+            aria-label={`Page ${pageNumber}`}
+            aria-current={page === pageNumber ? "page" : undefined}
+            onClick={() => setPage(pageNumber)}
+          >
+            {pageNumber}
+          </button>
+        );
+      })}
+      <button
+        type="button"
+        className={styles.paginationArrow}
+        aria-label="Next page"
+        disabled={page === totalPages}
+        onClick={() => setPage(Math.min(totalPages, page + 1))}
+      >
+        ›
+      </button>
+    </nav>
+  );
+}
+
 function ManagerSettings() {
   const { user } = useAuth();
 
@@ -30,6 +95,7 @@ function ManagerSettings() {
   });
 
   const [treatmentTypes, setTreatmentTypes] = useState([]);
+  const treatmentPagination = usePagination(treatmentTypes, 5);
 
   const [newTreatment, setNewTreatment] = useState({
     name: "",
@@ -494,7 +560,7 @@ function ManagerSettings() {
             </form>
 
             <div className={styles.treatmentList}>
-              {treatmentTypes.map((item) => (
+              {treatmentPagination.items.map((item) => (
                 <div className={styles.treatmentItem} key={item.id}>
                   {editingTreatmentId === item.id ? (
                     <div className={styles.treatmentEditForm}>
@@ -583,6 +649,10 @@ function ManagerSettings() {
                 </div>
               ))}
             </div>
+            <Pagination
+              pagination={treatmentPagination}
+              label="Treatment types pages"
+            />
           </section>
         </section>
       </main>

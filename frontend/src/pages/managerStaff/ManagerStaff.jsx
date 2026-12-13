@@ -97,6 +97,71 @@ const getTodayAvailability = (weeklySchedule, approvedRanges, today) => {
   };
 };
 
+function usePagination(items, itemsPerPage) {
+  const [requestedPage, setPage] = useState(1);
+  const totalPages = Math.ceil(items.length / itemsPerPage);
+  const page = Math.min(requestedPage, Math.max(1, totalPages));
+
+  useEffect(() => {
+    setPage((previous) => Math.min(previous, Math.max(1, totalPages)));
+  }, [totalPages]);
+
+  const start = (page - 1) * itemsPerPage;
+  return {
+    page,
+    totalPages,
+    setPage,
+    items: items.slice(start, start + itemsPerPage),
+  };
+}
+
+function Pagination({ pagination, label }) {
+  const { page, totalPages, setPage } = pagination;
+  if (totalPages <= 1) return null;
+
+  return (
+    <nav className={styles.pagination} aria-label={label}>
+      <button
+        type="button"
+        className={styles.paginationArrow}
+        aria-label="Previous page"
+        disabled={page === 1}
+        onClick={() => setPage(Math.max(1, page - 1))}
+      >
+        ‹
+      </button>
+      {Array.from({ length: totalPages }, (_, index) => {
+        const pageNumber = index + 1;
+        return (
+          <button
+            type="button"
+            key={pageNumber}
+            className={
+              page === pageNumber
+                ? `${styles.pageButton} ${styles.activePage}`
+                : styles.pageButton
+            }
+            aria-label={`Page ${pageNumber}`}
+            aria-current={page === pageNumber ? "page" : undefined}
+            onClick={() => setPage(pageNumber)}
+          >
+            {pageNumber}
+          </button>
+        );
+      })}
+      <button
+        type="button"
+        className={styles.paginationArrow}
+        aria-label="Next page"
+        disabled={page === totalPages}
+        onClick={() => setPage(Math.min(totalPages, page + 1))}
+      >
+        ›
+      </button>
+    </nav>
+  );
+}
+
 function ManagerStaff() {
   const { user } = useAuth();
 
@@ -319,6 +384,11 @@ function ManagerStaff() {
     (employee) => employee.role === "manager",
   );
 
+  const dentistsPagination = usePagination(doctors, 6);
+  const managersPagination = usePagination(managers, 6);
+  const timeOffPagination = usePagination(timeOffRequests, 5);
+  const schedulePagination = usePagination(doctorAppointments, 7);
+
   const getInitials = (employee) => {
     const first = employee.first_name?.[0] || "";
     const last = employee.last_name?.[0] || "";
@@ -396,6 +466,7 @@ function ManagerStaff() {
 
   const openScheduleModal = async (doctor) => {
     setScheduleDoctor(doctor);
+    schedulePagination.setPage(1);
     setWeeklyAvailability({
       doctorId: doctor.id,
       rows: [],
@@ -460,6 +531,7 @@ function ManagerStaff() {
 
   const closeScheduleModal = () => {
     setScheduleDoctor(null);
+    schedulePagination.setPage(1);
     setWeeklyAvailability({
       doctorId: null,
       rows: [],
@@ -517,7 +589,11 @@ function ManagerStaff() {
               type="text"
               placeholder="Search staff..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                dentistsPagination.setPage(1);
+                managersPagination.setPage(1);
+              }}
             />
           </div>
 
@@ -533,7 +609,7 @@ function ManagerStaff() {
               <div className={styles.emptyBox}>No dentists found</div>
             ) : (
               <div className={styles.doctorsGrid}>
-                {doctors.map((doctor) => (
+                {dentistsPagination.items.map((doctor) => (
                   <div className={styles.employeeCard} key={doctor.id}>
                     <div className={styles.employeeTop}>
                       <div className={styles.avatar}>{getInitials(doctor)}</div>
@@ -614,6 +690,10 @@ function ManagerStaff() {
                 ))}
               </div>
             )}
+            <Pagination
+              pagination={dentistsPagination}
+              label="Dentists pages"
+            />
           </section>
 
           <section className={styles.card}>
@@ -626,7 +706,7 @@ function ManagerStaff() {
               <div className={styles.emptyBox}>No managers found</div>
             ) : (
               <div className={styles.adminList}>
-                {managers.map((manager) => (
+                {managersPagination.items.map((manager) => (
                   <div className={styles.adminItem} key={manager.id}>
                     <div className={styles.adminLeft}>
                       <div
@@ -654,6 +734,10 @@ function ManagerStaff() {
                 ))}
               </div>
             )}
+            <Pagination
+              pagination={managersPagination}
+              label="Administrative staff pages"
+            />
           </section>
 
           {/* Time Off Requests - new section; existing staff sections unchanged. */}
@@ -694,7 +778,7 @@ function ManagerStaff() {
               </div>
             ) : (
               <div className={styles.doctorsGrid}>
-                {timeOffRequests.map((request) => (
+                {timeOffPagination.items.map((request) => (
                   <div className={styles.employeeCard} key={request.id}>
                     <div className={styles.employeeTop}>
                       <div className={styles.avatar}>
@@ -761,6 +845,12 @@ function ManagerStaff() {
                   </div>
                 ))}
               </div>
+            )}
+            {!timeOffLoading && (
+              <Pagination
+                pagination={timeOffPagination}
+                label="Time off requests pages"
+              />
             )}
           </section>
         </section>
@@ -919,7 +1009,7 @@ function ManagerStaff() {
                     <span>Status</span>
                   </div>
 
-                  {doctorAppointments.map((appointment) => (
+                  {schedulePagination.items.map((appointment) => (
                     <div
                       className={styles.scheduleTableRow}
                       key={appointment.id}
@@ -946,6 +1036,12 @@ function ManagerStaff() {
                     </div>
                   ))}
                 </div>
+              )}
+              {!scheduleLoading && (
+                <Pagination
+                  pagination={schedulePagination}
+                  label="Doctor appointment schedule pages"
+                />
               )}
             </div>
           </div>

@@ -77,7 +77,7 @@ function ManagerAppointments() {
   const [showFilters, setShowFilters] = useState(false);
   const [statusFilter, setStatusFilter] = useState("all");
   const [dateFilter, setDateFilter] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [requestedPage, setCurrentPage] = useState(1);
   const [editingAppointment, setEditingAppointment] = useState(null);
 
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
@@ -233,6 +233,11 @@ function ManagerAppointments() {
   const totalPages = Math.ceil(
     filteredAppointments.length / APPOINTMENTS_PER_PAGE,
   );
+  const currentPage = Math.min(requestedPage, Math.max(1, totalPages));
+
+  useEffect(() => {
+    setCurrentPage((previous) => Math.min(previous, Math.max(1, totalPages)));
+  }, [totalPages]);
 
   const firstAppointmentIndex = (currentPage - 1) * APPOINTMENTS_PER_PAGE;
 
