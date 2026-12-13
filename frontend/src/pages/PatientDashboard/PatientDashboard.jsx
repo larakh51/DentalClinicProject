@@ -16,6 +16,9 @@ import api from "../../services/api";
 import Sidebar from "../../components/sidebar/Sidebar";
 import styles from "./patientDashboard.module.css";
 
+const APPOINTMENTS_PER_PAGE = 5;
+const TREATMENTS_PER_PAGE = 5;
+
 function PatientDashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -25,6 +28,13 @@ function PatientDashboard() {
   const [treatments, setTreatments] = useState([]);
   const [medicalRecord, setMedicalRecord] = useState(null);
   const [medicalStatus, setMedicalStatus] = useState("loading");
+  const [appointmentPage, setAppointmentPage] = useState(1);
+  const [treatmentPage, setTreatmentPage] = useState(1);
+
+  useEffect(() => {
+    setAppointmentPage(1);
+    setTreatmentPage(1);
+  }, [user?.id]);
 
   useEffect(() => {
     let ignore = false;
@@ -141,6 +151,45 @@ function PatientDashboard() {
   );
 
   const nextAppointment = upcomingAppointments[0];
+
+  const totalAppointmentPages = Math.ceil(
+    upcomingAppointments.length / APPOINTMENTS_PER_PAGE,
+  );
+  const currentAppointmentPage = Math.min(
+    appointmentPage,
+    Math.max(totalAppointmentPages, 1),
+  );
+  const firstAppointmentIndex =
+    (currentAppointmentPage - 1) * APPOINTMENTS_PER_PAGE;
+  const paginatedAppointments = upcomingAppointments.slice(
+    firstAppointmentIndex,
+    firstAppointmentIndex + APPOINTMENTS_PER_PAGE,
+  );
+
+  const totalTreatmentPages = Math.ceil(
+    treatments.length / TREATMENTS_PER_PAGE,
+  );
+  const currentTreatmentPage = Math.min(
+    treatmentPage,
+    Math.max(totalTreatmentPages, 1),
+  );
+  const firstTreatmentIndex = (currentTreatmentPage - 1) * TREATMENTS_PER_PAGE;
+  const paginatedTreatments = treatments.slice(
+    firstTreatmentIndex,
+    firstTreatmentIndex + TREATMENTS_PER_PAGE,
+  );
+
+  useEffect(() => {
+    if (appointmentPage !== currentAppointmentPage) {
+      setAppointmentPage(currentAppointmentPage);
+    }
+  }, [appointmentPage, currentAppointmentPage]);
+
+  useEffect(() => {
+    if (treatmentPage !== currentTreatmentPage) {
+      setTreatmentPage(currentTreatmentPage);
+    }
+  }, [treatmentPage, currentTreatmentPage]);
 
   const formatMedicalList = (list) => {
     if (medicalStatus === "loading") return "Loading...";
@@ -261,7 +310,7 @@ function PatientDashboard() {
               {upcomingAppointments.length === 0 ? (
                 <div className={styles.empty}>No upcoming appointments</div>
               ) : (
-                upcomingAppointments.slice(0, 3).map((appointment) => (
+                paginatedAppointments.map((appointment) => (
                   <div className={styles.tableRow} key={appointment.id}>
                     <span className={styles.dateBadge}>
                       {formatDate(appointment.date, {
@@ -293,6 +342,67 @@ function PatientDashboard() {
                 ))
               )}
             </div>
+
+            {totalAppointmentPages > 1 && (
+              <nav
+                className={styles.pagination}
+                aria-label="Upcoming appointments pagination"
+              >
+                <button
+                  type="button"
+                  className={styles.paginationArrow}
+                  aria-label="Previous page"
+                  disabled={currentAppointmentPage === 1}
+                  onClick={() =>
+                    setAppointmentPage(Math.max(currentAppointmentPage - 1, 1))
+                  }
+                >
+                  ‹
+                </button>
+
+                {Array.from({ length: totalAppointmentPages }, (_, index) => {
+                  const pageNumber = index + 1;
+
+                  return (
+                    <button
+                      type="button"
+                      key={pageNumber}
+                      aria-label={`Page ${pageNumber}`}
+                      aria-current={
+                        currentAppointmentPage === pageNumber
+                          ? "page"
+                          : undefined
+                      }
+                      className={
+                        currentAppointmentPage === pageNumber
+                          ? `${styles.pageButton} ${styles.activePage}`
+                          : styles.pageButton
+                      }
+                      onClick={() => setAppointmentPage(pageNumber)}
+                    >
+                      {pageNumber}
+                    </button>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  className={styles.paginationArrow}
+                  aria-label="Next page"
+                  disabled={currentAppointmentPage === totalAppointmentPages}
+                  onClick={() =>
+                    setAppointmentPage(
+                      Math.min(
+                        currentAppointmentPage + 1,
+                        totalAppointmentPages,
+                      ),
+                    )
+                  }
+                >
+                  ›
+                </button>
+              </nav>
+            )}
           </section>
 
           <section className={styles.card}>
@@ -356,7 +466,7 @@ function PatientDashboard() {
               {treatments.length === 0 ? (
                 <div className={styles.empty}>No treatments yet</div>
               ) : (
-                treatments.slice(0, 2).map((treatment) => (
+                paginatedTreatments.map((treatment) => (
                   <div className={styles.treatmentItem} key={treatment.id}>
                     <div>
                       <h4>{treatment.description}</h4>
@@ -368,6 +478,62 @@ function PatientDashboard() {
                 ))
               )}
             </div>
+
+            {totalTreatmentPages > 1 && (
+              <nav
+                className={styles.pagination}
+                aria-label="Recent treatments pagination"
+              >
+                <button
+                  type="button"
+                  className={styles.paginationArrow}
+                  aria-label="Previous page"
+                  disabled={currentTreatmentPage === 1}
+                  onClick={() =>
+                    setTreatmentPage(Math.max(currentTreatmentPage - 1, 1))
+                  }
+                >
+                  ‹
+                </button>
+
+                {Array.from({ length: totalTreatmentPages }, (_, index) => {
+                  const pageNumber = index + 1;
+
+                  return (
+                    <button
+                      type="button"
+                      key={pageNumber}
+                      aria-label={`Page ${pageNumber}`}
+                      aria-current={
+                        currentTreatmentPage === pageNumber ? "page" : undefined
+                      }
+                      className={
+                        currentTreatmentPage === pageNumber
+                          ? `${styles.pageButton} ${styles.activePage}`
+                          : styles.pageButton
+                      }
+                      onClick={() => setTreatmentPage(pageNumber)}
+                    >
+                      {pageNumber}
+                    </button>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  className={styles.paginationArrow}
+                  aria-label="Next page"
+                  disabled={currentTreatmentPage === totalTreatmentPages}
+                  onClick={() =>
+                    setTreatmentPage(
+                      Math.min(currentTreatmentPage + 1, totalTreatmentPages),
+                    )
+                  }
+                >
+                  ›
+                </button>
+              </nav>
+            )}
           </section>
 
           <section className={styles.quickActions}>
