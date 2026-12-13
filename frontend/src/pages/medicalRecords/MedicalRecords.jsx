@@ -13,17 +13,43 @@ import api from "../../services/api";
 import Sidebar from "../../components/sidebar/Sidebar";
 import styles from "./medicalRecords.module.css";
 
+const TREATMENTS_PER_PAGE = 5;
+
 function MedicalRecords() {
   const { user } = useAuth();
 
   const [medicalData, setMedicalData] = useState(null);
   const [retry, setRetry] = useState(0);
+  const [treatmentPage, setTreatmentPage] = useState(1);
   const patientId = user?.id;
   const current = medicalData?.patientId === patientId ? medicalData : null;
   const record = current?.record;
   const treatments = current?.treatments || [];
   const loading = !current || current.loading;
   const error = current?.error || "";
+
+  const totalTreatmentPages = Math.ceil(
+    treatments.length / TREATMENTS_PER_PAGE,
+  );
+  const currentTreatmentPage = Math.min(
+    treatmentPage,
+    Math.max(totalTreatmentPages, 1),
+  );
+  const firstTreatmentIndex = (currentTreatmentPage - 1) * TREATMENTS_PER_PAGE;
+  const paginatedTreatments = treatments.slice(
+    firstTreatmentIndex,
+    firstTreatmentIndex + TREATMENTS_PER_PAGE,
+  );
+
+  useEffect(() => {
+    setTreatmentPage(1);
+  }, [patientId]);
+
+  useEffect(() => {
+    if (!loading && treatmentPage !== currentTreatmentPage) {
+      setTreatmentPage(currentTreatmentPage);
+    }
+  }, [loading, treatmentPage, currentTreatmentPage]);
 
   useEffect(() => {
     if (!patientId) return;
@@ -255,7 +281,7 @@ function MedicalRecords() {
                   {treatments.length === 0 ? (
                     <p className={styles.emptyText}>No treatments found</p>
                   ) : (
-                    treatments.map((treatment) => (
+                    paginatedTreatments.map((treatment) => (
                       <div className={styles.treatmentItem} key={treatment.id}>
                         <div>
                           <h3>{treatment.description}</h3>
@@ -275,6 +301,67 @@ function MedicalRecords() {
                     ))
                   )}
                 </div>
+
+                {totalTreatmentPages > 1 && (
+                  <nav
+                    className={styles.pagination}
+                    aria-label="Treatment history pagination"
+                  >
+                    <button
+                      type="button"
+                      className={styles.paginationArrow}
+                      aria-label="Previous page"
+                      disabled={currentTreatmentPage === 1}
+                      onClick={() =>
+                        setTreatmentPage(Math.max(currentTreatmentPage - 1, 1))
+                      }
+                    >
+                      ‹
+                    </button>
+
+                    {Array.from({ length: totalTreatmentPages }, (_, index) => {
+                      const pageNumber = index + 1;
+
+                      return (
+                        <button
+                          type="button"
+                          key={pageNumber}
+                          aria-label={`Page ${pageNumber}`}
+                          aria-current={
+                            currentTreatmentPage === pageNumber
+                              ? "page"
+                              : undefined
+                          }
+                          className={
+                            currentTreatmentPage === pageNumber
+                              ? `${styles.pageButton} ${styles.activePage}`
+                              : styles.pageButton
+                          }
+                          onClick={() => setTreatmentPage(pageNumber)}
+                        >
+                          {pageNumber}
+                        </button>
+                      );
+                    })}
+
+                    <button
+                      type="button"
+                      className={styles.paginationArrow}
+                      aria-label="Next page"
+                      disabled={currentTreatmentPage === totalTreatmentPages}
+                      onClick={() =>
+                        setTreatmentPage(
+                          Math.min(
+                            currentTreatmentPage + 1,
+                            totalTreatmentPages,
+                          ),
+                        )
+                      }
+                    >
+                      ›
+                    </button>
+                  </nav>
+                )}
               </section>
             </>
           )}
