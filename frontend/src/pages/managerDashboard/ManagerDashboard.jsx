@@ -151,6 +151,71 @@ const getNiceMaximum = (value, fallback = 1000) => {
   return roundedValue * magnitude;
 };
 
+function usePagination(items, itemsPerPage) {
+  const [requestedPage, setPage] = useState(1);
+  const totalPages = Math.ceil(items.length / itemsPerPage);
+  const page = Math.min(requestedPage, Math.max(1, totalPages));
+
+  useEffect(() => {
+    setPage((previous) => Math.min(previous, Math.max(1, totalPages)));
+  }, [totalPages]);
+
+  const start = (page - 1) * itemsPerPage;
+  return {
+    page,
+    totalPages,
+    setPage,
+    items: items.slice(start, start + itemsPerPage),
+  };
+}
+
+function Pagination({ pagination, label }) {
+  const { page, totalPages, setPage } = pagination;
+  if (totalPages <= 1) return null;
+
+  return (
+    <nav className={styles.pagination} aria-label={label}>
+      <button
+        type="button"
+        className={styles.paginationArrow}
+        aria-label="Previous page"
+        disabled={page === 1}
+        onClick={() => setPage(Math.max(1, page - 1))}
+      >
+        ‹
+      </button>
+      {Array.from({ length: totalPages }, (_, index) => {
+        const pageNumber = index + 1;
+        return (
+          <button
+            type="button"
+            key={pageNumber}
+            className={
+              page === pageNumber
+                ? `${styles.pageButton} ${styles.activePage}`
+                : styles.pageButton
+            }
+            aria-label={`Page ${pageNumber}`}
+            aria-current={page === pageNumber ? "page" : undefined}
+            onClick={() => setPage(pageNumber)}
+          >
+            {pageNumber}
+          </button>
+        );
+      })}
+      <button
+        type="button"
+        className={styles.paginationArrow}
+        aria-label="Next page"
+        disabled={page === totalPages}
+        onClick={() => setPage(Math.min(totalPages, page + 1))}
+      >
+        ›
+      </button>
+    </nav>
+  );
+}
+
 function ManagerDashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -797,7 +862,28 @@ function ManagerDashboard() {
       )} - ${treatmentRange.end.toLocaleDateString("en-GB")}`
     : "Select a valid date range";
 
-  const today = toSqlDate(new Date());
+  const now = new Date();
+  const today = toSqlDate(now);
+  const currentTime = now.toTimeString().slice(0, 5);
+  const upcomingAppointments = appointments
+    .filter((appointment) => {
+      const status = String(appointment.status || "").toLowerCase();
+      const date = getDateKey(appointment.date);
+      const time = String(appointment.time || "").slice(0, 5);
+      return (
+        status !== "completed" &&
+        status !== "cancelled" &&
+        (date > today || (date === today && time >= currentTime))
+      );
+    })
+    .sort((a, b) => {
+      const first = `${getDateKey(a.date)} ${String(a.time || "").slice(0, 5)}`;
+      const second = `${getDateKey(b.date)} ${String(b.time || "").slice(0, 5)}`;
+      return first.localeCompare(second);
+    });
+  const upcomingPagination = usePagination(upcomingAppointments, 5);
+  const invoicesPagination = usePagination(invoices, 5);
+  const staffPagination = usePagination(staff, 3);
 
   const todayAppointments = appointments.filter(
     (appointment) => getDateKey(appointment.date) === today,
@@ -993,7 +1079,14 @@ function ManagerDashboard() {
                   <span>Status</span>
                 </div>
 
-                {appointments.slice(0, 5).map((appointment) => (
+                {upcomingAppointments.length === 0 && (
+                  <p className={styles.paginationEmpty}>
+                    {dashboardErrors.appointments
+                      ? "Unable to load appointments"
+                      : "No upcoming appointments"}
+                  </p>
+                )}
+                {upcomingPagination.items.map((appointment) => (
                   <div className={styles.tableRow} key={appointment.id}>
                     <span className={styles.dateBadge}>
                       {formatDate(appointment.date)}
@@ -1017,6 +1110,10 @@ function ManagerDashboard() {
                   </div>
                 ))}
               </div>
+              <Pagination
+                pagination={upcomingPagination}
+                label="Upcoming appointments pages"
+              />
             </div>
 
             <div className={styles.card}>
@@ -1035,7 +1132,7 @@ function ManagerDashboard() {
               </div>
 
               <div className={styles.invoiceList}>
-                {invoices.slice(0, 5).map((invoice) => (
+                {invoicesPagination.items.map((invoice) => (
                   <div className={styles.invoiceItem} key={invoice.id}>
                     <div className={styles.invoiceLeft}>
                       <div
@@ -1072,6 +1169,10 @@ function ManagerDashboard() {
                   </div>
                 ))}
               </div>
+              <Pagination
+                pagination={invoicesPagination}
+                label="Recent invoices pages"
+              />
             </div>
           </section>
 
@@ -1425,7 +1526,7 @@ function ManagerDashboard() {
               </div>
 
               <div className={styles.staffList}>
-                {staff.slice(0, 3).map((doctor, index) => (
+                {staffPagination.items.map((doctor, index) => (
                   <div className={styles.staffItem} key={doctor?.id || index}>
                     <div className={styles.staffLeft}>
                       <div className={styles.staffAvatar}>⌁</div>
@@ -1456,6 +1557,10 @@ function ManagerDashboard() {
                   </div>
                 ))}
               </div>
+              <Pagination
+                pagination={staffPagination}
+                label="Clinic staff pages"
+              />
             </div>
           </section>
 

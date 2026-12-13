@@ -9,13 +9,78 @@ import styles from "./managerPatients.module.css";
 
 const PATIENTS_PER_PAGE = 7;
 
+function usePagination(items, itemsPerPage) {
+  const [requestedPage, setPage] = useState(1);
+  const totalPages = Math.ceil(items.length / itemsPerPage);
+  const page = Math.min(requestedPage, Math.max(1, totalPages));
+
+  useEffect(() => {
+    setPage((previous) => Math.min(previous, Math.max(1, totalPages)));
+  }, [totalPages]);
+
+  const start = (page - 1) * itemsPerPage;
+  return {
+    page,
+    totalPages,
+    setPage,
+    items: items.slice(start, start + itemsPerPage),
+  };
+}
+
+function Pagination({ pagination, label }) {
+  const { page, totalPages, setPage } = pagination;
+  if (totalPages <= 1) return null;
+
+  return (
+    <nav className={styles.pagination} aria-label={label}>
+      <button
+        type="button"
+        className={styles.paginationArrow}
+        aria-label="Previous page"
+        disabled={page === 1}
+        onClick={() => setPage(Math.max(1, page - 1))}
+      >
+        ‹
+      </button>
+      {Array.from({ length: totalPages }, (_, index) => {
+        const pageNumber = index + 1;
+        return (
+          <button
+            type="button"
+            key={pageNumber}
+            className={
+              page === pageNumber
+                ? `${styles.pageButton} ${styles.activePage}`
+                : styles.pageButton
+            }
+            aria-label={`Page ${pageNumber}`}
+            aria-current={page === pageNumber ? "page" : undefined}
+            onClick={() => setPage(pageNumber)}
+          >
+            {pageNumber}
+          </button>
+        );
+      })}
+      <button
+        type="button"
+        className={styles.paginationArrow}
+        aria-label="Next page"
+        disabled={page === totalPages}
+        onClick={() => setPage(Math.min(totalPages, page + 1))}
+      >
+        ›
+      </button>
+    </nav>
+  );
+}
+
 function ManagerPatients() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
   const [patients, setPatients] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [requestedPage, setCurrentPage] = useState(1);
   const [error, setError] = useState("");
 
   const [selectedPatient, setSelectedPatient] = useState(null);
@@ -25,6 +90,7 @@ function ManagerPatients() {
   const viewRequest = useRef(0);
   const [patientAppointments, setPatientAppointments] = useState([]);
   const [viewLoading, setViewLoading] = useState(false);
+  const historyPagination = usePagination(patientAppointments, 5);
 
   useEffect(() => {
     const loadPatients = async () => {
@@ -65,6 +131,11 @@ function ManagerPatients() {
   });
 
   const totalPages = Math.ceil(filteredPatients.length / PATIENTS_PER_PAGE);
+  const currentPage = Math.min(requestedPage, Math.max(1, totalPages));
+
+  useEffect(() => {
+    setCurrentPage((previous) => Math.min(previous, Math.max(1, totalPages)));
+  }, [totalPages]);
 
   const firstPatientIndex = (currentPage - 1) * PATIENTS_PER_PAGE;
   const lastPatientIndex = firstPatientIndex + PATIENTS_PER_PAGE;
@@ -94,6 +165,7 @@ function ManagerPatients() {
 
   const openPatientView = async (patient) => {
     const requestId = ++viewRequest.current;
+    historyPagination.setPage(1);
     setMedicalError("");
     setSelectedPatient(patient);
     setPatientDetails(patient);
@@ -148,6 +220,7 @@ function ManagerPatients() {
 
   const closePatientView = () => {
     viewRequest.current += 1;
+    historyPagination.setPage(1);
     setMedicalError("");
     setSelectedPatient(null);
     setPatientDetails(null);
@@ -387,7 +460,7 @@ function ManagerPatients() {
                       </div>
                     ) : (
                       <div className={styles.appointmentsList}>
-                        {patientAppointments.slice(0, 5).map((appointment) => (
+                        {historyPagination.items.map((appointment) => (
                           <div
                             className={styles.appointmentItem}
                             key={appointment.id}
@@ -422,6 +495,10 @@ function ManagerPatients() {
                         ))}
                       </div>
                     )}
+                    <Pagination
+                      pagination={historyPagination}
+                      label="Patient appointment history pages"
+                    />
                   </div>
 
                   <div className={styles.modalActions}>
