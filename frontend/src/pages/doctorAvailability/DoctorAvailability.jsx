@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CalendarDays, Clock3 } from "lucide-react";
 
 import { useAuth } from "../../context/AuthContext";
@@ -9,7 +9,7 @@ import styles from "./doctorAvailability.module.css";
 const TIME_OFF_PER_PAGE = 5;
 
 function DoctorAvailability() {
-  const { user } = useAuth();
+  const { user, checkAuth } = useAuth();
 
   const [schedule, setSchedule] = useState([]);
   const [timeOffRequests, setTimeOffRequests] = useState([]);
@@ -27,7 +27,18 @@ function DoctorAvailability() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const loadData = async () => {
+  const showRequestError = useCallback(
+    (error, fallbackMessage) => {
+      const { status, data } = error.response || {};
+      if (status === 401 || status === 403) {
+        void checkAuth();
+      }
+      setError(data?.error || data?.message || fallbackMessage);
+    },
+    [checkAuth],
+  );
+
+  const loadData = useCallback(async () => {
     setError("");
     try {
       const [scheduleRes, timeOffRes] = await Promise.all([
@@ -38,17 +49,13 @@ function DoctorAvailability() {
       setTimeOffRequests(timeOffRes.data || []);
     } catch (err) {
       console.log("Failed to load availability", err.response?.data || err);
-      setError(
-        err.response?.data?.error ||
-          err.response?.data?.message ||
-          "Failed to load availability",
-      );
+      showRequestError(err, "Failed to load availability");
     }
-  };
+  }, [showRequestError]);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [loadData]);
 
   const handleScheduleChange = (id, field, value) => {
     setSchedule((prev) =>
@@ -69,11 +76,7 @@ function DoctorAvailability() {
       setEditing(false);
       loadData();
     } catch (err) {
-      setError(
-        err.response?.data?.error ||
-          err.response?.data?.message ||
-          "Failed to update schedule",
-      );
+      showRequestError(err, "Failed to update schedule");
     }
   };
 
@@ -93,11 +96,7 @@ function DoctorAvailability() {
       setTimeOffPage(1);
       loadData();
     } catch (err) {
-      setError(
-        err.response?.data?.error ||
-          err.response?.data?.message ||
-          "Failed to submit time off request",
-      );
+      showRequestError(err, "Failed to submit time off request");
     }
   };
 

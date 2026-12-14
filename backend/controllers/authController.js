@@ -1,3 +1,4 @@
+const { promisify } = require("node:util");
 const bcrypt = require("bcrypt");
 const pool = require("../database/db");
 const generateId = require("../utils/generateId");
@@ -6,6 +7,16 @@ const PASSWORD_REGEX = /^(?=.*[A-Z])(?=.*\d)[A-Za-z\d]{6,8}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const NAME_REGEX = /^[\p{L}\s'-]+$/u;
 const ID_REGEX = /^\d{9}$/;
+
+const toAuthenticatedUser = (user) => ({
+  id: user.id,
+  email: user.email,
+  role: user.role,
+  firstName: user.first_name,
+  lastName: user.last_name,
+  phone: user.phone,
+  avatar: user.avatar,
+});
 
 const isValidPhone = (phone) => {
   if (!phone) {
@@ -43,27 +54,22 @@ const login = async (req, res) => {
       });
     }
 
-    req.session.user = {
-      id: user.id,
-      email: user.email,
-      role: user.role,
-      firstName: user.first_name,
-      lastName: user.last_name,
-      phone: user.phone,
-      avatar: user.avatar,
-    };
+    const authenticatedUser = toAuthenticatedUser(user);
 
-    req.session.save((error) => {
-      if (error) {
-        return res.status(500).json({
-          message: "Failed to save session",
-        });
-      }
-
-      res.json({
-        message: "Login successful",
-        user: req.session.user,
+    try {
+      await promisify(req.session.regenerate).call(req.session);
+      req.session.user = authenticatedUser;
+      await promisify(req.session.save).call(req.session);
+    } catch (error) {
+      console.error("LOGIN SESSION ERROR:", error);
+      return res.status(500).json({
+        message: "Failed to save session",
       });
+    }
+
+    res.json({
+      message: "Login successful",
+      user: authenticatedUser,
     });
   } catch (error) {
     console.error("LOGIN ERROR:", error);
@@ -290,19 +296,13 @@ const getMe = async (req, res) => {
       });
     }
 
-    const user = users[0];
-
-    const currentUser = {
-      id: user.id,
-      email: user.email,
-      role: user.role,
-      firstName: user.first_name,
-      lastName: user.last_name,
-      phone: user.phone,
-      avatar: user.avatar,
-    };
-
-    req.session.user = currentUser;
+    const currentUser = toAuthenticatedUser(users[0]);
+    if (currentUser.role !== req.session.user.role) {
+      await promisify(req.session.destroy).call(req.session);
+      return res.status(401).json({
+        message: "Your account role changed. Please sign in again.",
+      });
+    }
 
     res.json({
       user: currentUser,
